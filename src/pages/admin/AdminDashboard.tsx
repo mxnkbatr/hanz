@@ -19,6 +19,15 @@ export function AdminDashboard() {
   const [err, setErr] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [orders, setOrders] = useState<{ status: string; amount: number; paid_amount: number | null }[]>([]);
+  const [newJobs, setNewJobs] = useState<number | null>(null);
+
+  useEffect(() => {
+    void supabase
+      .from("job_applications")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "new")
+      .then(({ count, error }) => setNewJobs(error ? null : (count ?? 0)));
+  }, []);
 
   useEffect(() => {
     void supabase
@@ -82,6 +91,12 @@ export function AdminDashboard() {
           <em>{t("admin_stat_new")}</em>
           <strong>{stats.neu}</strong>
         </article>
+        {newJobs !== null && (
+          <Link to="/admin/jobs" className="admin-stat-link">
+            <em>Шинэ ажлын анкет</em>
+            <strong>{newJobs}</strong>
+          </Link>
+        )}
         <Link to="/admin/orders" className="admin-stat-link">
           <em>Шинэ захиалга</em>
           <strong>{orders.filter((o) => o.status === "new").length}</strong>

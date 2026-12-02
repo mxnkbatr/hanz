@@ -1,0 +1,119 @@
+/* ─── Phones: classic, clean navigation (client, 2026-12-02) ───
+   Like the sign-in page: solid white bars edge to edge with a hairline border,
+   no floating glass capsule/dock, active tab marked by red icon + label.
+   Loaded last; selectors match the glass rules they replace. */
+@media (max-width: 899px) {
+  /* top bar */
+  html.site:not([data-theme="dark"]) body .app-shell .topbar,
+  html.site[data-theme="dark"] body .app-shell .topbar {
+    padding: 0 !important;
+    background: var(--nav-bg) !important;
+    border-bottom: 1px solid var(--nav-line) !important;
+    box-shadow: none !important;
+  }
+  html.site body .app-shell { --nav-bg: #ffffff; --nav-line: rgba(18, 17, 15, 0.08); --nav-ink: #16130f; --nav-dim: #8a847d; --nav-red: #d7262d; }
+  html.site[data-theme="dark"] body .app-shell { --nav-bg: #141212; --nav-line: rgba(255, 255, 255, 0.08); --nav-ink: #f3efe9; --nav-dim: #8f8881; --nav-red: #ff4a52; }
+
+  html.site:not([data-theme="dark"]) body .app-shell .topbar .topbar-stack .topbar-capsule,
+  html.site[data-theme="dark"] body .app-shell .topbar .topbar-stack .topbar-capsule {
+    min-height: calc(56px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 12px 0 16px !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  html.site body .app-shell .topbar .topbar-stack {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  html.site body .app-shell .topbar .brand-logo-img {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 9px;
+  }
+  html.site body .app-shell .topbar .brand-logo-text strong { color: var(--nav-ink) !important; }
+  html.site body .app-shell .topbar .topbar-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: var(--nav-ink) !important;
+  }
+  html.site body .app-shell .topbar .topbar-icon-btn:active { background: rgba(127, 127, 127, 0.12) !important; }
+
+  /* bottom tab bar */
+  html.site:not([data-theme="dark"]) body .app-shell .tabbar.glass-dock,
+  html.site[data-theme="dark"] body .app-shell .tabbar.glass-dock {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    transform: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important;
+    border-radius: 0 !important;
+    background: var(--nav-bg) !important;
+    border: 0 !important;
+    border-top: 1px solid var(--nav-line) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 -8px 24px -20px rgba(0, 0, 0, 0.35) !important;
+  }
+  html.site:not([data-theme="dark"]) body .app-shell .tabbar :is(.tabbar-pill, .tab-pill, [class*="indicator"]),
+  html.site[data-theme="dark"] body .app-shell .tabbar :is(.tabbar-pill, .tab-pill, [class*="indicator"]) {
+    display: none !important;
+  }
+  html.site:not([data-theme="dark"]) body .app-shell .tabbar .tabbar-item,
+  html.site[data-theme="dark"] body .app-shell .tabbar .tabbar-item {
+    min-height: 48px;
+    gap: 3px;
+    border-radius: 10px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  html.site:not([data-theme="dark"]) body .app-shell .tabbar :is(a, span, svg),
+  html.site[data-theme="dark"] body .app-shell .tabbar :is(a, span, svg) {
+    color: var(--nav-dim) !important;
+  }
+  html.site:not([data-theme="dark"]) body .app-shell .tabbar :is(.is-active, [aria-current="page"]),
+  html.site:not([data-theme="dark"]) body .app-shell .tabbar :is(.is-active, [aria-current="page"]) :is(span, svg),
+  html.site[data-theme="dark"] body .app-shell .tabbar :is(.is-active, [aria-current="page"]),
+  html.site[data-theme="dark"] body .app-shell .tabbar :is(.is-active, [aria-current="page"]) :is(span, svg) {
+    color: var(--nav-red) !important;
+  }
+  html.site body .app-shell .tabbar .tabbar-label {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+  }
+  html.site body .app-shell .tabbar .tabbar-item.is-active .tabbar-label { font-weight: 800 !important; }
+  html.site body .app-shell .tabbar .tabbar-icon svg { width: 23px; height: 23px; }
+
+  /* course page enrol bar: same solid edge-to-edge bar as the tab bar */
+  html.site body .app-shell ~ .cd-bar,
+  html.site body .cd-bar {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    transform: none !important;
+    border-radius: 0 !important;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) 18px !important;
+    background: var(--nav-bg, #fff) !important;
+    border: 0 !important;
+    border-top: 1px solid var(--nav-line, rgba(18, 17, 15, 0.08)) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 -8px 24px -20px rgba(0, 0, 0, 0.35) !important;
+  }
+  html.site body { --nav-bg: #ffffff; --nav-line: rgba(18, 17, 15, 0.08); }
+  html.site[data-theme="dark"] body { --nav-bg: #141212; --nav-line: rgba(255, 255, 255, 0.08); }
+  html.site body .cd-bar .btn { border-radius: 12px !important; }
+}

@@ -5,7 +5,6 @@ import "../../admin-polish.css";
 import { useAuth } from "../../lib/AuthContext";
 import { useI18n } from "../../i18n/I18nContext";
 import { PageSkeleton } from "../../components/PageSkeleton";
-import { Logo } from "../../components/Logo";
 import {
   ADMIN_CMS_SIDE,
   ADMIN_MAIN,
@@ -46,7 +45,7 @@ export function AdminLayout() {
     <div className="admin-shell admin-shell-native">
       <aside className="admin-side admin-side-desk">
         <div className="admin-side-brand">
-          <Logo size="sm" />
+          <img className="admin-logo-img" src="/images/logo-white.png" alt="ХАНЗ" />
           <div>
             <strong>{t("admin_title")}</strong>
             <em>{user.email}</em>
@@ -97,7 +96,7 @@ export function AdminLayout() {
 
       <header className="admin-topbar">
         <div className="admin-topbar-brand">
-          <Logo size="sm" />
+          <img className="admin-logo-img" src="/images/logo-white.png" alt="ХАНЗ" />
           <div>
             <strong>{t("admin_title")}</strong>
             <em>{user.email}</em>

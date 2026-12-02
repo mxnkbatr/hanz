@@ -1,7 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { PageShell } from "../components/PageShell";
+import { AnimatePresence, motion } from "framer-motion";
 import { SuccessBurst } from "../components/SuccessBurst";
 import { useAuth } from "../lib/AuthContext";
 import { useI18n } from "../i18n/I18nContext";
@@ -10,14 +9,13 @@ import { ease } from "../lib/motion";
 
 type Mode = "login" | "signup";
 
+/** /auth — sign in / sign up: brand panel + form (au-* classes, styles/auth-admin.css). */
 export function Auth() {
   const { t } = useI18n();
   const { user, loading, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [mode, setMode] = useState<Mode>(
-    params.get("mode") === "signup" ? "signup" : "login",
-  );
+  const [mode, setMode] = useState<Mode>(params.get("mode") === "signup" ? "signup" : "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
@@ -26,18 +24,14 @@ export function Auth() {
   const [info, setInfo] = useState("");
 
   if (loading) {
-    return (
-      <PageShell className="page-auth is-app ios-app">
-        <div className="auth-stage auth-stage-quiet" aria-busy="true" />
-      </PageShell>
-    );
+    return <div className="au-page" aria-busy="true" />;
   }
-
   if (user) {
     return <Navigate to="/admin" replace />;
   }
 
   function switchMode(next: Mode) {
+    if (next === mode) return;
     setMode(next);
     setError("");
     setInfo("");
@@ -54,10 +48,7 @@ export function Auth() {
     }
     setBusy(true);
     void hapticLight();
-    const res =
-      mode === "login"
-        ? await signIn(email, password)
-        : await signUp(email, password);
+    const res = mode === "login" ? await signIn(email, password) : await signUp(email, password);
     setBusy(false);
     if (res.error) {
       setError(friendlyAuthError(res.error, t));
@@ -72,59 +63,51 @@ export function Auth() {
     }
   }
 
+  const points = [t("au_point_1"), t("au_point_2"), t("au_point_3")];
+
   return (
-    <PageShell className="page-auth is-app ios-app">
-      <div className="auth-stage">
-        <div className="auth-glow" aria-hidden />
-        <div className="auth-glow auth-glow-b" aria-hidden />
+    <div className="au-page">
+      <Link to="/" className="au-close" aria-label={t("auth_close")}>
+        <svg viewBox="0 0 24 24" aria-hidden>
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </Link>
 
-        <Link to="/" className="auth-close" aria-label={t("auth_close")}>
-          ×
-        </Link>
-
-        <motion.div
-          className="auth-card"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.32, ease }}
-        >
-          <div className="auth-hero">
-            <div className="auth-brand" aria-hidden>
-              <span>汉</span>
-            </div>
-            <p className="auth-wordmark">{t("brand")}</p>
+      <motion.div
+        className="au-card"
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease }}
+      >
+        <aside className="au-brand">
+          <span className="au-brand-glyph" aria-hidden>
+            汉
+          </span>
+          <img className="au-brand-logo" src="/images/logo-white.png" alt={t("brand")} />
+          <div className="au-brand-copy">
+            <p className="au-brand-title">{t("au_brand_title")}</p>
+            <ul>
+              {points.map((p) => (
+                <li key={p}>
+                  <svg viewBox="0 0 24 24" aria-hidden>
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                  {p}
+                </li>
+              ))}
+            </ul>
           </div>
+        </aside>
 
-          <motion.header
-            className="auth-card-head"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.05, duration: 0.25, ease }}
-          >
-            <AnimatePresence mode="wait">
-              <motion.h1
-                key={mode}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease }}
-              >
-                {mode === "login" ? t("auth_login") : t("auth_signup")}
-              </motion.h1>
-            </AnimatePresence>
-            <p>
-              {mode === "login" ? t("auth_lead_login") : t("auth_lead_signup")}
-            </p>
-          </motion.header>
-
-          <AnimatePresence mode="wait">
+        <section className="au-main">
+          <AnimatePresence mode="wait" initial={false}>
             {info ? (
               <motion.div
-                key="auth-success"
-                initial={{ opacity: 0, y: 12 }}
+                key="ok"
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.28, ease }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, ease }}
               >
                 <SuccessBurst
                   title={t("form_success_title")}
@@ -138,49 +121,40 @@ export function Auth() {
               </motion.div>
             ) : (
               <motion.div
-                key={`auth-body-${mode}`}
-                initial={{ opacity: 0, x: mode === "login" ? -14 : 14 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: mode === "login" ? 14 : -14 }}
-                transition={{ duration: 0.26, ease }}
+                key="form"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease }}
               >
-                <LayoutGroup id="auth-mode">
-                  <div className="auth-tabs" role="tablist">
-                    {(["login", "signup"] as const).map((m) => {
-                      const active = mode === m;
-                      return (
-                        <button
-                          key={m}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          className={`auth-tab${active ? " is-active" : ""}`}
-                          onClick={() => switchMode(m)}
-                        >
-                          {active && (
-                            <motion.span
-                              className="auth-tab-pill"
-                              layoutId="auth-tab-pill"
-                              transition={{
-                                type: "spring",
-                                stiffness: 480,
-                                damping: 36,
-                              }}
-                            />
-                          )}
-                          <span>
-                            {m === "login" ? t("auth_login") : t("auth_signup")}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </LayoutGroup>
+                <p className="au-kicker">{t("au_welcome")}</p>
+                <h1 className="au-title">{mode === "login" ? t("auth_login") : t("auth_signup")}</h1>
+                <p className="au-lead">{mode === "login" ? t("auth_lead_login") : t("auth_lead_signup")}</p>
 
-                <form className="auth-form" onSubmit={onSubmit}>
-                  <div className="auth-fields">
-                    <label className="auth-field">
-                      <span>{t("auth_email")}</span>
+                <div className="au-tabs" role="tablist">
+                  <span className={`au-tabs-pill${mode === "signup" ? " is-right" : ""}`} aria-hidden />
+                  {(["login", "signup"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="tab"
+                      aria-selected={mode === m}
+                      className={`au-tab${mode === m ? " is-active" : ""}`}
+                      onClick={() => switchMode(m)}
+                    >
+                      {m === "login" ? t("auth_login") : t("auth_signup")}
+                    </button>
+                  ))}
+                </div>
+
+                <form className="au-form" onSubmit={onSubmit} noValidate>
+                  <label className="au-field">
+                    <span>{t("auth_email")}</span>
+                    <div className="au-input">
+                      <svg viewBox="0 0 24 24" aria-hidden>
+                        <rect x="3" y="5" width="18" height="14" rx="3" />
+                        <path d="M4 7l8 6 8-6" />
+                      </svg>
                       <input
                         type="email"
                         autoComplete="email"
@@ -190,42 +164,56 @@ export function Auth() {
                         placeholder="name@email.com"
                         required
                       />
-                    </label>
-                    <div className="auth-field">
-                      <span id="auth-pass-label">{t("auth_password")}</span>
-                      <div className="auth-pass-row">
-                        <input
-                          type={showPass ? "text" : "password"}
-                          autoComplete={
-                            mode === "login"
-                              ? "current-password"
-                              : "new-password"
-                          }
-                          aria-labelledby="auth-pass-label"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          placeholder="••••••••"
-                          minLength={6}
-                          required
-                        />
-                        <button
-                          type="button"
-                          className="auth-pass-toggle"
-                          onClick={() => {
-                            setShowPass((v) => !v);
-                            void hapticLight();
-                          }}
-                        >
-                          {showPass ? t("auth_hide") : t("auth_show")}
-                        </button>
-                      </div>
                     </div>
-                  </div>
+                  </label>
+
+                  <label className="au-field">
+                    <span>{t("auth_password")}</span>
+                    <div className="au-input">
+                      <svg viewBox="0 0 24 24" aria-hidden>
+                        <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+                        <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+                      </svg>
+                      <input
+                        type={showPass ? "text" : "password"}
+                        autoComplete={mode === "login" ? "current-password" : "new-password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        minLength={6}
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="au-eye"
+                        aria-label={showPass ? t("auth_hide") : t("auth_show")}
+                        aria-pressed={showPass}
+                        onClick={() => {
+                          setShowPass((v) => !v);
+                          void hapticLight();
+                        }}
+                      >
+                        {showPass ? (
+                          <svg viewBox="0 0 24 24" aria-hidden>
+                            <path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.4.8-1.3 2.1-2.6 3.3M6.6 7.6C4.6 8.9 3.1 10.8 2.5 12c1 1.8 4.5 6 9.5 6 1.6 0 3-.4 4.2-1" />
+                            <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" aria-hidden>
+                            <path d="M2.5 12C3.5 10.2 7 6 12 6s8.5 4.2 9.5 6c-1 1.8-4.5 6-9.5 6s-8.5-4.2-9.5-6z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                    {mode === "signup" && <small className="au-hint">{t("auth_err_fields")}</small>}
+                  </label>
 
                   <AnimatePresence>
                     {error && (
                       <motion.p
-                        className="auth-msg is-err"
+                        className="au-error"
+                        role="alert"
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
@@ -235,38 +223,28 @@ export function Auth() {
                     )}
                   </AnimatePresence>
 
-                  <button
-                    type="submit"
-                    className="auth-submit"
-                    disabled={busy || loading}
-                  >
-                    {busy
-                      ? t("auth_busy")
-                      : mode === "login"
-                        ? t("auth_login")
-                        : t("auth_signup")}
+                  <button type="submit" className="au-submit" disabled={busy}>
+                    <span>{busy ? t("auth_busy") : mode === "login" ? t("auth_login") : t("auth_signup")}</span>
+                    {!busy && (
+                      <svg viewBox="0 0 24 24" aria-hidden>
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    )}
                   </button>
                 </form>
 
-                <p className="auth-switch">
-                  {mode === "login"
-                    ? t("auth_switch_to_signup")
-                    : t("auth_switch_to_login")}{" "}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      switchMode(mode === "login" ? "signup" : "login")
-                    }
-                  >
+                <p className="au-switch">
+                  {mode === "login" ? t("auth_switch_to_signup") : t("auth_switch_to_login")}{" "}
+                  <button type="button" onClick={() => switchMode(mode === "login" ? "signup" : "login")}>
                     {mode === "login" ? t("auth_signup") : t("auth_login")}
                   </button>
                 </p>
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
-      </div>
-    </PageShell>
+        </section>
+      </motion.div>
+    </div>
   );
 }
 

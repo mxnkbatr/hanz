@@ -59,10 +59,13 @@ const smooth = { type: "tween" as const, duration: 0.22, ease: [0.16, 1, 0.3, 1]
  */
 const stackVariants = {
   enter: ({ dir }: Custom) =>
-    // Tab fades (Нүүр ↔ Зуучлал…): never start at opacity 0 — Safari often
-    // leaves the new layer blank/white if the spring never paints the end state.
-    dir === "fade"
-      ? { opacity: 1, x: 0, y: 8, zIndex: 2 }
+    // Classic, clean switch on the website (client, 2026-12-02): every page change is
+    // the tab-style settle — no sideways slide. Only the native app keeps the push/pop
+    // slide that goes with its edge swipe-back.
+    // Never start at opacity 0 — Safari often leaves the new layer blank/white if the
+    // spring never paints the end state.
+    dir === "fade" || !isNativeApp()
+      ? { opacity: 1, x: 0, y: 6, zIndex: 2 }
       : {
           opacity: 0.001,
           x: dir === "push" ? 28 : -28,

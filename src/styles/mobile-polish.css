@@ -1,0 +1,26 @@
+/* Phone touch-ups found in a 375px audit (2026-12-02). Loaded last. */
+@media (max-width: 899px) {
+  /* Pricing: the whole course row opens the course, not just its 20px-tall name. */
+  .price-table tbody tr {
+    position: relative;
+  }
+  .price-table tbody th a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Branch phone numbers were 22px tall: give each a full finger-sized target. */
+  .home-branch-phones a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 6px;
+    margin: 0 -6px;
+  }
+
+  /* Seats left on course cards was 10px, hard to read on a phone. */
+  .course-product-seats {
+    font-size: 11px !important;
+  }
+}
