@@ -60,11 +60,13 @@ export function Auth() {
         : await signUp(email, password);
     setBusy(false);
     if (res.error) {
-      setError(res.error);
+      setError(friendlyAuthError(res.error, t));
       return;
     }
     if (mode === "signup") {
-      setInfo(t("auth_signup_ok"));
+      // With email confirmation off the new account is signed in at once and the
+      // page moves on by itself; otherwise ask the user to check their inbox.
+      if (!("signedIn" in res && res.signedIn)) setInfo(t("auth_signup_ok"));
     } else {
       navigate("/admin", { replace: true });
     }
@@ -266,4 +268,14 @@ export function Auth() {
       </div>
     </PageShell>
   );
+}
+
+/** Supabase error messages in the visitor's language. */
+function friendlyAuthError(message: string, t: (key: string) => string): string {
+  const m = message.toLowerCase();
+  if (m.includes("rate limit")) return t("auth_err_rate");
+  if (m.includes("already registered") || m.includes("already exists")) return t("auth_err_exists");
+  if (m.includes("invalid login")) return t("auth_err_invalid");
+  if (m.includes("email not confirmed")) return t("auth_err_unconfirmed");
+  return message;
 }

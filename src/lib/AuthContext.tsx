@@ -16,7 +16,8 @@ type AuthCtx = {
   isAdmin: boolean;
   adminChecked: boolean;
   signIn: (email: string, password: string) => Promise<{ error?: string }>;
-  signUp: (email: string, password: string) => Promise<{ error?: string }>;
+  /** signedIn: the account is ready to use at once (no email confirmation needed). */
+  signUp: (email: string, password: string) => Promise<{ error?: string; signedIn?: boolean }>;
   signOut: () => Promise<void>;
 };
 
@@ -132,11 +133,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signUp(email, password) {
         const supabase = await getSupabase();
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
         });
-        return error ? { error: error.message } : {};
+        if (error) return { error: error.message };
+        return { signedIn: Boolean(data.session) };
       },
       async signOut() {
         await (await getSupabase()).auth.signOut();

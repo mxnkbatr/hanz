@@ -68,10 +68,17 @@ export const teachersMeta: readonly TeacherMeta[] = [
     photo: "/images/teachers/misheel-studio.webp",
   },
   {
-    id: "dagula",
-    nameKey: "teacher_dagula",
+    // Took over Dagula's HSK classes (client, 2026-12-02).
+    id: "tselmeg",
+    nameKey: "teacher_tselmeg",
     levelKey: "teacher_lvl_beg_mid",
     hsk: [1, 2, 3, 5, 6],
+    photo: "/images/teachers/tselmeg.webp",
+  },
+  {
+    id: "dagula",
+    nameKey: "teacher_dagula",
+    roleKey: "teacher_role_csca_online",
     photo: "/images/teachers/dagula.webp",
   },
   {
