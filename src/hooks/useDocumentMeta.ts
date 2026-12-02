@@ -35,6 +35,7 @@ const routeMetaKey: Record<string, string> = {
   "/hsk": "nav_hsk",
   "/pricing": "nav_pricing",
   "/translation": "nav_translation",
+  "/ajil": "meta_job",
 };
 
 

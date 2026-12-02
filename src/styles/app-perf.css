@@ -25,9 +25,12 @@
   html.site .ambient,
   html.site .tabbar,
   html.site .topbar,
-  .ck-bar,
-  html.site .cd-bar {
+  .ck-bar {
     transform: translateZ(0);
+  }
+  /* The enrol bar is centred with left: 50% + translateX(-50%); keep that shift. */
+  html.site .cd-bar {
+    transform: translateX(-50%) translateZ(0);
   }
 
   /* Off-screen list rows skip layout and paint until they scroll near. */
