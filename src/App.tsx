@@ -71,6 +71,9 @@ const Hsk = lazy(() =>
 const NotFound = lazy(() =>
   import("./pages/NotFound").then((m) => ({ default: m.NotFound })),
 );
+const JobApply = lazy(() =>
+  import("./pages/JobApply").then((m) => ({ default: m.JobApply })),
+);
 const AdminLayout = lazy(() =>
   import("./pages/admin/AdminLayout").then((m) => ({ default: m.AdminLayout })),
 );
@@ -140,6 +143,9 @@ const AdminHome = lazy(() =>
 );
 const AdminMedia = lazy(() =>
   import("./pages/admin/AdminMedia").then((m) => ({ default: m.AdminMedia })),
+);
+const AdminJobs = lazy(() =>
+  import("./pages/admin/AdminJobs").then((m) => ({ default: m.AdminJobs })),
 );
 
 /** Tab pages first, then detail pages, so a tap never waits on a chunk mid-transition. */
@@ -245,6 +251,7 @@ export default function App() {
             <Route path="quiz" element={<AdminQuizCms />} />
             <Route path="staff" element={<AdminStaff />} />
             <Route path="media" element={<AdminMedia />} />
+            <Route path="jobs" element={<AdminJobs />} />
           </Route>
 
           <Route element={<Layout />}>
@@ -279,6 +286,7 @@ export default function App() {
               element={<Navigate to="/auth?mode=signup" replace />}
             />
             <Route path="quiz" element={<Quiz />} />
+            <Route path="ajil" element={<JobApply />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
