@@ -99,12 +99,6 @@ export const teachersMeta: readonly TeacherMeta[] = [
     photo: "/images/teachers/tsetsenbileg.webp",
   },
   {
-    id: "sarantuya",
-    nameKey: "teacher_sarantuya",
-    roleKey: "teacher_role_manager",
-    photo: "/images/teachers/sarantuya.webp",
-  },
-  {
     id: "enkhzul",
     nameKey: "teacher_enkhzul",
     roleKey: "teacher_role_sb_rep",
