@@ -65,6 +65,7 @@ export const teachersMeta: readonly TeacherMeta[] = [
     id: "misheel",
     nameKey: "teacher_misheel",
     roleKey: "teacher_role_exec",
+    hsk: [1, 2, 3, 4, 5],
     photo: "/images/teachers/misheel-studio.webp",
   },
   {
