@@ -183,7 +183,7 @@ export default function App() {
       void PREFETCH[i++]().finally(() => idle(next));
     };
     // In the app the pages are local files: warm them almost at once.
-    const start = window.setTimeout(() => idle(next), isNativeApp() ? 250 : 1200);
+    const start = window.setTimeout(() => idle(next), isNativeApp() ? 250 : 400);
     return () => {
       cancelled = true;
       window.clearTimeout(start);
@@ -191,7 +191,10 @@ export default function App() {
   }, []);
 
   return (
-    <BrowserRouter>
+    // useTransitions off: by default React Router wraps navigations in startTransition,
+    // which keeps the old page frozen on screen until the next page's chunk has loaded.
+    // Off, a tap switches at once and the page skeleton covers any loading.
+    <BrowserRouter useTransitions={false}>
       <Suspense fallback={<PageSkeleton />}>
         <Routes>
           <Route path="admin" element={<AdminLayout />}>

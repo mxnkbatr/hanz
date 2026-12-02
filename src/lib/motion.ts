@@ -15,16 +15,17 @@ export const navSpring = {
  */
 // Desktop route change: short fade only — a rising slide felt odd between pages.
 // Smooth, not snappy and not slow: a short rise and fade in, a quick fade out.
+// App-like: the new page is there at once and settles in under 0.2 s (client, 2026-12-02).
 export const pageTransition = {
-  initial: { opacity: 0, y: 8 },
+  initial: { opacity: 0, y: 4 },
   animate: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.34, ease: easeOut },
+    transition: { duration: 0.18, ease: easeOut },
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.18, ease },
+    transition: { duration: 0.08, ease },
   },
 };
 

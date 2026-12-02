@@ -7,7 +7,7 @@ const pageReduce = {
   initial: { opacity: 0 },
   animate: {
     opacity: 1,
-    transition: { duration: 0.2, ease },
+    transition: { duration: 0.14, ease },
   },
   exit: {
     opacity: 0,
@@ -61,8 +61,8 @@ export function Reveal({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12, margin: "0px 0px 80px 0px" }}
       transition={{
-        delay: reduce ? 0 : delay,
-        duration: 0.22,
+        delay: reduce ? 0 : Math.min(delay, 0.06),
+        duration: 0.16,
         ease,
       }}
     >
@@ -96,7 +96,7 @@ export function StaggerItem({
       initial={reduce ? false : { opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12, margin: "0px 0px 80px 0px" }}
-      transition={{ duration: 0.32, ease }}
+      transition={{ duration: 0.2, ease }}
     >
       {children}
     </motion.div>

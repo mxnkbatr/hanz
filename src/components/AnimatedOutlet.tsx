@@ -48,9 +48,9 @@ function directionFor(prev: string, next: string, navType: string): Dir {
 const iosSpring = { type: "spring" as const, stiffness: 380, damping: 40, mass: 0.9 };
 const instant = { duration: 0 };
 
-// One smooth curve for every page change: about a third of a second, soft ease-out,
-// neither snappy nor slow (client, 2026-11-21).
-const smooth = { type: "tween" as const, duration: 0.34, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
+// One quick curve for every page change: about a fifth of a second, soft ease-out,
+// so taps feel like a native app (client, 2026-12-02; was 0.34 s).
+const smooth = { type: "tween" as const, duration: 0.22, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
 
 /**
  * Pages have see-through backgrounds, so two layers must never sit on top of each
@@ -73,7 +73,7 @@ const stackVariants = {
     x: 0,
     y: 0,
     opacity: 1,
-    transition: { x: smooth, y: smooth, opacity: { duration: 0.28, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }, zIndex: instant },
+    transition: { x: smooth, y: smooth, opacity: { duration: 0.18, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }, zIndex: instant },
     // Force visible end state — Safari + framer-motion can stick at opacity 0.
     transitionEnd: { zIndex: 0, opacity: 1, x: 0, y: 0 },
   },
@@ -88,7 +88,7 @@ const stackVariants = {
       x: iosSpring,
       y: instant,
       zIndex: instant,
-      opacity: { duration: dir === "pop" && isNativeApp() ? 0.3 : 0.18, ease: [0.4, 0, 1, 1] as [number, number, number, number] },
+      opacity: { duration: dir === "pop" && isNativeApp() ? 0.24 : 0.12, ease: [0.4, 0, 1, 1] as [number, number, number, number] },
     },
   }),
 };
@@ -253,13 +253,13 @@ export function AnimatedOutlet() {
     </Suspense>
   );
 
+  // Desktop: no waiting for the old page to fade out — the new one replaces it at once
+  // and PageShell gives it a short fade-in.
   if (desktop || reduce) {
     return (
-      <AnimatePresence mode="wait" initial={false}>
-        <Suspense key={location.pathname} fallback={<PageSkeleton />}>
-          {cloneElement(outlet as ReactElement)}
-        </Suspense>
-      </AnimatePresence>
+      <Suspense key={location.pathname} fallback={<PageSkeleton />}>
+        {cloneElement(outlet as ReactElement)}
+      </Suspense>
     );
   }
 
