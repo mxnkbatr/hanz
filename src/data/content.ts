@@ -65,13 +65,21 @@ export const teachersMeta: readonly TeacherMeta[] = [
     id: "misheel",
     nameKey: "teacher_misheel",
     roleKey: "teacher_role_exec",
+    hsk: [1, 2, 3, 4, 5],
     photo: "/images/teachers/misheel-studio.webp",
+  },
+  {
+    // Took over Dagula's HSK classes (client, 2026-12-02).
+    id: "tselmeg",
+    nameKey: "teacher_tselmeg",
+    levelKey: "teacher_lvl_beg_mid",
+    hsk: [1, 2, 3, 5, 6],
+    photo: "/images/teachers/tselmeg.webp",
   },
   {
     id: "dagula",
     nameKey: "teacher_dagula",
-    levelKey: "teacher_lvl_beg_mid",
-    hsk: [1, 2, 3, 5, 6],
+    roleKey: "teacher_role_csca_online",
     photo: "/images/teachers/dagula.webp",
   },
   {
@@ -107,6 +115,12 @@ export const teachersMeta: readonly TeacherMeta[] = [
     nameKey: "teacher_khovd_rep",
     roleKey: "teacher_role_khovd_rep",
     photo: "/images/teachers/khovd-rep.webp",
+  },
+  {
+    id: "uvs-rep",
+    nameKey: "teacher_uvs_rep",
+    roleKey: "teacher_role_uvs_rep",
+    photo: "/images/teachers/uvs-rep.webp",
   },
 ];
 
