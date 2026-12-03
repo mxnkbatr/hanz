@@ -28,8 +28,8 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: "newspaper", selected: "newspaper.fill" }} md="newspaper" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>{t("a_profile")}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: "person.crop.circle", selected: "person.crop.circle.fill" }} md="account_circle" />
+        <NativeTabs.Trigger.Label>{t("a_menu")}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: "line.3.horizontal", selected: "line.3.horizontal" }} md="menu" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

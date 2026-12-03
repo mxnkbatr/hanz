@@ -19,6 +19,7 @@ import { speakChinese } from "@/components/daily-hanzi";
 import { Button, haptic, Icon, Tap, Txt } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
+import { ensurePermission, remindersSupported } from "@/lib/reminders";
 import { quizQuestions, shuffleIndices, type QuizQuestion } from "@/shared";
 import { radius, space, useTheme } from "@/theme";
 
@@ -105,7 +106,7 @@ export default function Quiz() {
   const c = useTheme();
   const { t, lang } = useI18n();
   const insets = useSafeAreaInsets();
-  const { setLevel } = usePrefs();
+  const { setLevel, reminder, setReminder } = usePrefs();
   const [questions] = useState(pickQuestions);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -168,6 +169,19 @@ export default function Quiz() {
             title={t("a_result_go")}
             onPress={() => router.replace(courseHref(`hsk${result.level}`))}
           />
+          {remindersSupported && !reminder ? (
+            <Button
+              tone="ghost"
+              title={t("a_remind_cta")}
+              icon={<Icon ios="bell.badge.fill" md="notifications_active" size={18} color={c.seal} />}
+              onPress={async () => {
+                if (await ensurePermission()) {
+                  setReminder(true);
+                  haptic.success();
+                }
+              }}
+            />
+          ) : null}
           <Button tone="ghost" title={t("a_result_home")} onPress={close} />
         </Animated.View>
       </View>

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import {
   emptyBundle,
   mergeAcademy,
+  mergeBranches,
   mergeCourses,
   mergeNews,
   mergeTeam,
@@ -48,6 +49,7 @@ type Ctx = {
   news: ReturnType<typeof mergeNews>;
   team: ReturnType<typeof mergeTeam>;
   academy: ReturnType<typeof mergeAcademy>;
+  branches: ReturnType<typeof mergeBranches>;
   /** True until the first fresh download (cached or built-in data is showing). */
   stale: boolean;
   offline: boolean;
@@ -121,6 +123,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       news: mergeNews(raw.bundle, raw.news),
       team: mergeTeam(raw.bundle),
       academy: mergeAcademy(raw.bundle),
+      branches: mergeBranches(raw.bundle),
       stale,
       offline,
       refreshing,

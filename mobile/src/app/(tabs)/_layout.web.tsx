@@ -44,7 +44,7 @@ export default function TabsLayoutWeb() {
                 <TabButton label={t("nav_news")} md="newspaper" />
               </TabTrigger>
               <TabTrigger name="profile" href="/profile" asChild>
-                <TabButton label={t("a_profile")} md="account_circle" />
+                <TabButton label={t("a_menu")} md="menu" />
               </TabTrigger>
             </BlurView>
           </View>

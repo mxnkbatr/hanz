@@ -7,8 +7,9 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { AuthProvider } from "@/lib/auth";
 import { ContentProvider } from "@/lib/content";
-import { I18nProvider } from "@/lib/i18n";
+import { I18nProvider, useI18n } from "@/lib/i18n";
 import { PrefsProvider, usePrefs } from "@/lib/prefs";
+import { onNotificationOpen, scheduleDailyHanzi } from "@/lib/reminders";
 import { useTheme } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -17,7 +18,15 @@ function Nav() {
   const c = useTheme();
   const dark = useColorScheme() === "dark";
   const base = dark ? DarkTheme : DefaultTheme;
-  const { onboarded } = usePrefs();
+  const { onboarded, reminder } = usePrefs();
+  const { lang } = useI18n();
+
+  // Keep the next mornings' reminders queued (and in the current language).
+  useEffect(() => {
+    if (reminder) void scheduleDailyHanzi(lang);
+  }, [reminder, lang]);
+
+  useEffect(() => onNotificationOpen((url) => router.navigate(url as never)), []);
 
   // First launch: the welcome slides open over Home once, then never again.
   useEffect(() => {
@@ -45,6 +54,16 @@ function Nav() {
           options={{
             presentation: "formSheet",
             sheetAllowedDetents: [0.82, 1],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+            contentStyle: { backgroundColor: c.bg },
+          }}
+        />
+        <Stack.Screen
+          name="notifications"
+          options={{
+            presentation: "formSheet",
+            sheetAllowedDetents: [0.6, 1],
             sheetGrabberVisible: true,
             sheetCornerRadius: 28,
             contentStyle: { backgroundColor: c.bg },

@@ -5,19 +5,9 @@ import { View } from "react-native";
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { useI18n } from "@/lib/i18n";
-import { quizQuestions } from "@/shared";
+import { meaningOf, wordFor } from "@/lib/words";
 import { radius, shadow, space, useTheme } from "@/theme";
 import { haptic, Icon, Tap, Txt } from "./ui";
-
-/** Words with a meaning to show: the "what does it mean" questions of the HSK quiz. */
-const WORDS = quizQuestions.filter((q) => q.kind === "meaning");
-
-/** Same word for everyone on the same day; a new one at midnight. */
-function todaysWord() {
-  const now = new Date();
-  const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
-  return WORDS[day % WORDS.length];
-}
 
 export function speakChinese(text: string) {
   Speech.stop();
@@ -31,7 +21,7 @@ export function speakChinese(text: string) {
 export function DailyHanzi() {
   const c = useTheme();
   const { t, lang } = useI18n();
-  const [word] = useState(todaysWord);
+  const [word] = useState(() => wordFor());
   const flip = useSharedValue(0);
   const [back, setBack] = useState(false);
 
@@ -52,7 +42,7 @@ export function DailyHanzi() {
   }));
 
   if (!word) return null;
-  const meaning = word.options[word.correct]?.[lang] ?? "";
+  const meaning = meaningOf(word, lang);
   const face = { position: "absolute", inset: 0, borderRadius: radius.xl, overflow: "hidden", backfaceVisibility: "hidden" } as const;
 
   return (
