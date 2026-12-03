@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 
 import { Field } from "@/components/field";
+import { SheetHeader } from "@/components/screen";
 import { Button, haptic, Icon, Tap, Txt } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -91,7 +92,7 @@ export default function Enroll() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, paddingTop: space.xxl, gap: space.xl }}>
-        <Txt v="title">{t("a_enroll")}</Txt>
+        <SheetHeader title={t("a_enroll")} />
 
         <View style={{ gap: space.sm }}>
           <Txt v="label" muted>

@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Appearance } from "react-native";
 
 export type ThemeMode = "system" | "light" | "dark";
@@ -38,6 +38,11 @@ function applyTheme(m: ThemeMode) {
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS);
+  // Until the saved prefs are read, changes are held here instead of written:
+  // writing then would replace the saved level and onboarding flag with defaults
+  // (a cold start from a notification tap opens a screen that saves at once).
+  const loaded = useRef(false);
+  const pending = useRef<Partial<Prefs>>({});
 
   useEffect(() => {
     void AsyncStorage.getItem(KEY).then((json) => {
@@ -47,17 +52,28 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       } catch {
         /* start over */
       }
-      const next = { ...DEFAULTS, ...saved, onboarded: saved.onboarded ?? false };
+      const early = pending.current;
+      const next: Prefs = {
+        ...DEFAULTS,
+        ...saved,
+        ...early,
+        onboarded: early.onboarded ?? saved.onboarded ?? false,
+        seen: [...new Set([...(saved.seen ?? []), ...(early.seen ?? [])])].slice(-200),
+      };
+      loaded.current = true;
+      pending.current = {};
       applyTheme(next.theme);
       setPrefs(next);
+      if (Object.keys(early).length) void AsyncStorage.setItem(KEY, JSON.stringify(next));
     });
   }, []);
 
   const value = useMemo<Ctx>(() => {
     const save = (patch: Partial<Prefs>) => {
+      if (!loaded.current) pending.current = { ...pending.current, ...patch };
       setPrefs((cur) => {
         const next = { ...cur, ...patch };
-        void AsyncStorage.setItem(KEY, JSON.stringify(next));
+        if (loaded.current) void AsyncStorage.setItem(KEY, JSON.stringify(next));
         return next;
       });
     };

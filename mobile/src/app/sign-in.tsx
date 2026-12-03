@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 
 import { Field } from "@/components/field";
+import { SheetHeader } from "@/components/screen";
 import { Button, haptic, Tap, Txt } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -37,14 +38,16 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, paddingTop: space.xxl, gap: space.xl }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-          <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: c.seal, alignItems: "center", justifyContent: "center", transform: [{ rotate: "-6deg" }] }}>
-            <Txt style={{ color: "#fff", fontSize: 28, lineHeight: 34, fontWeight: "900" }}>汉</Txt>
-          </View>
-          <Animated.View key={mode} entering={FadeIn} exiting={FadeOut}>
-            <Txt v="title">{mode === "in" ? t("a_sign_in") : t("a_sign_up")}</Txt>
-          </Animated.View>
-        </View>
+        <Animated.View key={mode} entering={FadeIn} exiting={FadeOut}>
+          <SheetHeader
+            title={mode === "in" ? t("a_sign_in") : t("a_sign_up")}
+            left={
+              <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: c.seal, alignItems: "center", justifyContent: "center", transform: [{ rotate: "-6deg" }] }}>
+                <Txt style={{ color: "#fff", fontSize: 28, lineHeight: 34, fontWeight: "900" }}>汉</Txt>
+              </View>
+            }
+          />
+        </Animated.View>
 
         <Field label={t("a_your_phone")} value={identity} onChangeText={setIdentity} keyboardType="phone-pad" autoComplete="tel" textContentType="username" placeholder="9911 2233" />
         <Field

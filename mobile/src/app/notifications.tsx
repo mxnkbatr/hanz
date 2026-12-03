@@ -4,6 +4,7 @@ import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SheetHeader } from "@/components/screen";
 import { Icon, Tap, Txt } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { useInbox, type InboxItem } from "@/lib/inbox";
@@ -69,9 +70,9 @@ export default function Notifications() {
 
   return (
     <Animated.ScrollView contentContainerStyle={{ padding: space.lg, paddingTop: space.xxl, paddingBottom: insets.bottom + space.xxl, gap: 4 }}>
-      <Txt v="title" style={{ marginHorizontal: 4, marginBottom: space.md }}>
-        {t("a_inbox")}
-      </Txt>
+      <View style={{ marginHorizontal: 4, marginBottom: space.md }}>
+        <SheetHeader title={t("a_inbox")} />
+      </View>
 
       {remindersSupported && !reminder ? (
         <Tap

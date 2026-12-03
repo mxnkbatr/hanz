@@ -1,11 +1,12 @@
 import { BlurView } from "expo-blur";
+import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { space, useTheme } from "@/theme";
-import { Txt } from "./ui";
+import { Icon, Tap, Txt } from "./ui";
 
 /**
  * Large title that scrolls away while a small centred title fades in on glass —
@@ -41,6 +42,33 @@ export function GlassBar({ title, y, right }: { title: string; y: SharedValue<nu
         <Txt v="h3">{title}</Txt>
       </Animated.View>
       {right ? <View style={{ position: "absolute", right: space.lg, bottom: 6 }}>{right}</View> : null}
+    </View>
+  );
+}
+
+/**
+ * Title row for sheets (enrol, sign-in, notifications) with a visible close
+ * button — swipe-down works on iOS, but not everyone knows it, and Android and
+ * web have no grabber at all.
+ */
+export function SheetHeader({ title, left }: { title: string; left?: ReactNode }) {
+  const c = useTheme();
+  const close = () => (router.canGoBack() ? router.back() : router.dismissTo("/"));
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+      {left}
+      <Txt v="title" style={{ flex: 1 }} numberOfLines={1}>
+        {title}
+      </Txt>
+      <Tap
+        onPress={close}
+        accessibilityRole="button"
+        accessibilityLabel="Close"
+        hitSlop={10}
+        style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.cardAlt, alignItems: "center", justifyContent: "center" }}
+      >
+        <Icon ios="xmark" md="close" size={15} weight="bold" color={c.inkSoft} />
+      </Tap>
     </View>
   );
 }
