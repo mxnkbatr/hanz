@@ -1,5 +1,5 @@
 import { BlurView } from "expo-blur";
-import { TabList, Tabs, TabSlot, TabTrigger, type TabTriggerSlotProps } from "expo-router/ui";
+import { TabList, Tabs, TabSlot, TabTrigger, type TabListProps, type TabTriggerSlotProps } from "expo-router/ui";
 import type { ComponentProps } from "react";
 import { Pressable, View } from "react-native";
 
@@ -23,35 +23,47 @@ function TabButton({ isFocused, label, md, ref: _ref, ...props }: TabTriggerSlot
   );
 }
 
+/**
+ * The glass bar. TabList reads the triggers from its direct children, so they are
+ * passed straight through here and only wrapped when rendered.
+ */
+function GlassTabList({ children, style: _style, ...props }: TabListProps) {
+  const c = useTheme();
+  return (
+    <View {...props} style={{ position: "absolute", left: 14, right: 14, bottom: 14 }}>
+      <View style={[{ borderRadius: radius.xl, overflow: "hidden", borderWidth: 0.5, borderColor: c.line }, shadow("#000", 10, 30, 0.18)]}>
+        <BlurView tint={c.blurTint} intensity={90} style={{ flexDirection: "row", paddingVertical: 4, backgroundColor: `${c.bg}D9` }}>
+          {children}
+        </BlurView>
+      </View>
+    </View>
+  );
+}
+
 /** Web has no system tab bar, so the preview gets a floating glass one. */
 export default function TabsLayoutWeb() {
-  const c = useTheme();
   const { t } = useI18n();
   return (
     <Tabs>
       <TabSlot style={{ height: "100%" }} />
       <TabList asChild>
-        <View style={{ position: "absolute", left: 14, right: 14, bottom: 14, flexDirection: "row" }}>
-          <View style={[{ width: "100%", borderRadius: radius.xl, overflow: "hidden", borderWidth: 0.5, borderColor: c.line }, shadow("#000", 10, 30, 0.18)]}>
-            <BlurView tint={c.blurTint} intensity={90} style={{ flexDirection: "row", paddingVertical: 4 }}>
-              <TabTrigger name="index" href="/" asChild>
-                <TabButton label={t("nav_home")} md="home" />
-              </TabTrigger>
-              <TabTrigger name="courses" href="/courses" asChild>
-                <TabButton label={t("nav_courses")} md="menu_book" />
-              </TabTrigger>
-              <TabTrigger name="abroad" href="/abroad" asChild>
-                <TabButton label={t("a_abroad")} md="school" />
-              </TabTrigger>
-              <TabTrigger name="news" href="/news" asChild>
-                <TabButton label={t("nav_news")} md="newspaper" />
-              </TabTrigger>
-              <TabTrigger name="profile" href="/profile" asChild>
-                <TabButton label={t("a_menu")} md="menu" />
-              </TabTrigger>
-            </BlurView>
-          </View>
-        </View>
+        <GlassTabList>
+          <TabTrigger name="index" href="/" asChild>
+            <TabButton label={t("nav_home")} md="home" />
+          </TabTrigger>
+          <TabTrigger name="courses" href="/courses" asChild>
+            <TabButton label={t("nav_courses")} md="menu_book" />
+          </TabTrigger>
+          <TabTrigger name="play" href="/play" asChild>
+            <TabButton label={t("g_tab")} md="sports_esports" />
+          </TabTrigger>
+          <TabTrigger name="news" href="/news" asChild>
+            <TabButton label={t("nav_news")} md="newspaper" />
+          </TabTrigger>
+          <TabTrigger name="profile" href="/profile" asChild>
+            <TabButton label={t("a_menu")} md="menu" />
+          </TabTrigger>
+        </GlassTabList>
       </TabList>
     </Tabs>
   );

@@ -2,11 +2,11 @@ import Constants from "expo-constants";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Linking, Switch, View } from "react-native";
-import Animated, { FadeInDown, useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GlassBar, LargeTitle } from "@/components/screen";
-import { Button, haptic, Icon, Tap, Txt } from "@/components/ui";
+import { Appear, Button, haptic, Icon, Tap, Txt } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useContent } from "@/lib/content";
 import { appLangs, useI18n } from "@/lib/i18n";
@@ -19,12 +19,12 @@ import { radius, shadow, space, useTheme } from "@/theme";
 function Group({ title, children, delay = 0 }: { title: string; children: ReactNode; delay?: number }) {
   const c = useTheme();
   return (
-    <Animated.View entering={FadeInDown.delay(delay).springify().damping(18)} style={{ gap: space.sm }}>
+    <Appear index={delay / 60} style={{ gap: space.sm }}>
       <Txt v="label" muted style={{ marginLeft: 4 }}>
         {title}
       </Txt>
       <View style={{ backgroundColor: c.card, borderRadius: radius.lg, overflow: "hidden" }}>{children}</View>
-    </Animated.View>
+    </Appear>
   );
 }
 
@@ -132,7 +132,7 @@ export default function Menu() {
         <LargeTitle title={t("a_menu")} y={y} />
         <View style={{ paddingHorizontal: space.xl, gap: space.xxl }}>
           {/* Account card */}
-          <Animated.View entering={FadeInDown.springify().damping(18)} style={[{ borderRadius: radius.xl, padding: space.xl, backgroundColor: c.ink, overflow: "hidden", gap: space.lg }, shadow("#000", 16, 34, 0.2)]}>
+          <Appear style={[{ borderRadius: radius.xl, padding: space.xl, backgroundColor: c.ink, overflow: "hidden", gap: space.lg }, shadow("#000", 16, 34, 0.2)]}>
             <Txt style={{ position: "absolute", right: -10, top: -30, fontSize: 170, lineHeight: 200, fontWeight: "900", color: c.seal, opacity: 0.9 }}>汉</Txt>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
               <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(127,127,127,0.25)", alignItems: "center", justifyContent: "center" }}>
@@ -161,7 +161,7 @@ export default function Menu() {
             ) : (
               <Button title={t("a_sign_in")} onPress={() => router.push("/sign-in")} style={{ alignSelf: "flex-start", height: 46 }} />
             )}
-          </Animated.View>
+          </Appear>
 
           <Group title={t("a_programs")} delay={60}>
             <Row ios="building.columns.fill" md="account_balance" tint="#2F6FEB" label={t("a_uni")} onPress={() => openSite("/university", c)} />
@@ -226,6 +226,8 @@ export default function Menu() {
             {academy.hours}
             {"\n"}
             {t("a_version")} {Constants.expoConfig?.version ?? "1.0.0"}
+            {"\n"}
+            {t("w_credit")}
           </Txt>
         </View>
       </Animated.ScrollView>

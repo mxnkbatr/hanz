@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
-import Animated, { FadeIn, FadeInDown, LinearTransition, useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CourseRow } from "@/components/course";
 import { GlassBar, LargeTitle } from "@/components/screen";
-import { Tap, Txt } from "@/components/ui";
+import { Appear, Tap, Txt } from "@/components/ui";
 import { useContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { radius, space, useTheme } from "@/theme";
@@ -36,7 +36,6 @@ export default function Courses() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        itemLayoutAnimation={LinearTransition.springify().damping(20)}
         contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: 140 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.seal} />}
         ListHeaderComponent={
@@ -68,13 +67,9 @@ export default function Courses() {
           </LargeTitle>
         }
         renderItem={({ item, index }) => (
-          <Animated.View
-            entering={FadeInDown.delay(index * 60).springify().damping(18)}
-            exiting={FadeIn.duration(1)}
-            style={{ paddingHorizontal: space.xl, marginBottom: space.lg }}
-          >
+          <Appear index={index} style={{ paddingHorizontal: space.xl, marginBottom: space.lg }}>
             <CourseRow course={item} />
-          </Animated.View>
+          </Appear>
         )}
       />
       <GlassBar title={t("nav_courses")} y={y} />

@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { AuthProvider } from "@/lib/auth";
 import { ContentProvider } from "@/lib/content";
+import { GameProvider } from "@/lib/game";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { PrefsProvider, usePrefs } from "@/lib/prefs";
 import { onNotificationOpen, scheduleDailyHanzi } from "@/lib/reminders";
@@ -49,6 +50,10 @@ function Nav() {
         <Stack.Screen name="news/[id]" />
         <Stack.Screen name="welcome" options={{ presentation: "fullScreenModal", gestureEnabled: false, animation: "fade" }} />
         <Stack.Screen name="quiz" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
+        <Stack.Screen name="game/[id]" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
+        <Stack.Screen name="game/speed" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
+        <Stack.Screen name="game/match" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
+        <Stack.Screen name="game/write" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
         <Stack.Screen
           name="enroll"
           options={{
@@ -91,7 +96,9 @@ export default function RootLayout() {
         <AuthProvider>
           <ContentProvider>
             <PrefsProvider>
-              <Nav />
+              <GameProvider>
+                <Nav />
+              </GameProvider>
             </PrefsProvider>
           </ContentProvider>
         </AuthProvider>

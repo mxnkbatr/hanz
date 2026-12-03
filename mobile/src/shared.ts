@@ -26,4 +26,4 @@ export { programs, plansForLevel, programFromInterest, type Plan } from "../../s
 export { authEmailFor, displayIdentity, normalizePhone } from "../../src/lib/phoneAuth";
 export { quizQuestions, shuffleIndices, type QuizQuestion } from "../../src/data/quiz";
 export { whyHanzMeta } from "../../src/data/content";
-export { universities, cityLabel, type University } from "../../src/data/universities";
+export { quizTests, type QuizTestQuestion } from "../../src/data/quizTests";

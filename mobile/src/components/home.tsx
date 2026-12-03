@@ -105,7 +105,7 @@ export function ProgramCards() {
   const { t } = useI18n();
   const items: Program[] = [
     { key: "a_prog_hsk", glyph: "考", ios: "book.closed.fill", md: "menu_book", go: () => router.navigate("/courses"), hot: true },
-    { key: "a_prog_abroad", glyph: "奖", ios: "graduationcap.fill", md: "school", go: () => router.navigate("/abroad") },
+    { key: "a_prog_abroad", glyph: "奖", ios: "graduationcap.fill", md: "school", go: () => openSite("/university", c) },
     { key: "a_prog_kids", glyph: "童", ios: "figure.and.child.holdinghands", md: "child_care", go: () => openSite("/courses", c) },
     { key: "a_prog_travel", glyph: "旅", ios: "airplane", md: "flight", go: () => openSite("/travel", c) },
     { key: "a_prog_trans", glyph: "译", ios: "character.bubble.fill", md: "translate", go: () => openSite("/translation", c) },
@@ -145,7 +145,7 @@ export function ScholarshipBanner() {
   const { t } = useI18n();
   return (
     <Tap
-      onPress={() => router.navigate("/abroad")}
+      onPress={() => openSite("/university", c)}
       scaleTo={0.98}
       style={[{ marginHorizontal: space.xl, height: 184, borderRadius: radius.xl, overflow: "hidden", backgroundColor: "#141110" }, shadow("#000", 14, 30, 0.2)]}
     >

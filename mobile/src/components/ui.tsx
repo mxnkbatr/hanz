@@ -8,6 +8,7 @@ import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withRepeat,
   withSpring,
   withTiming,
@@ -263,4 +264,21 @@ export function Button({
       </Txt>
     </Tap>
   );
+}
+
+/* ------------------------------------------------------------------ Appear */
+
+/**
+ * Fade-and-rise on mount, driven by a shared value. Used on tab screens instead of
+ * Reanimated's `entering`: a layout animation that starts while the tab is still
+ * hidden or frozen can stay stuck at opacity 0 (an empty-looking list), whereas a
+ * shared value always reaches its end.
+ */
+export function Appear({ index = 0, style, children }: { index?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const v = useSharedValue(0);
+  useEffect(() => {
+    v.set(withDelay(Math.min(index, 8) * 55, withSpring(1, { damping: 18, stiffness: 140 })));
+  }, [index, v]);
+  const anim = useAnimatedStyle(() => ({ opacity: Math.min(1, v.value), transform: [{ translateY: (1 - v.value) * 18 }] }));
+  return <Animated.View style={[style, anim]}>{children}</Animated.View>;
 }

@@ -38,18 +38,14 @@ export default function CourseDetail() {
     <ParallaxDetail
       image={course.poster || course.image}
       title={txt.title}
+      glyph={courseHanzi(course)}
       heroOverlay={
-        <>
-          <Txt style={{ position: "absolute", right: 20, bottom: 24, fontSize: 150, lineHeight: 170, fontWeight: "900", color: "rgba(255,255,255,0.92)" }}>
-            {courseHanzi(course)}
+        <View style={{ position: "absolute", left: space.xl, bottom: 56, gap: 10 }}>
+          <Pill tone="glass">{txt.tag}</Pill>
+          <Txt v="hero" color="#fff" style={{ fontSize: 48, lineHeight: 52 }}>
+            {txt.title}
           </Txt>
-          <View style={{ position: "absolute", left: space.xl, bottom: 48, gap: 10 }}>
-            <Pill tone="glass">{txt.tag}</Pill>
-            <Txt v="hero" color="#fff" style={{ fontSize: 48, lineHeight: 52 }}>
-              {txt.title}
-            </Txt>
-          </View>
-        </>
+        </View>
       }
       footer={
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.lg }}>
