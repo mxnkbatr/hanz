@@ -10,13 +10,10 @@ import { whyHanzMeta } from "@/shared";
 import { radius, shadow, space, useTheme } from "@/theme";
 import { Icon, Img, Tap, Txt } from "./ui";
 
-/**
- * Placeholder art cut from the design mockup. Swap for the final mascot render
- * (transparent PNG, ~1200px wide) at the same path; nothing else changes.
- */
+/** The KHANZ mascot (transparent PNG, 1000px), holding an HSK book. */
 const MASCOT = require("@/assets/images/mascot-hero.png");
 
-/** The hero is always "paper", in dark mode too: the mascot art is drawn on white. */
+/** The hero stays "paper" in dark mode too: the black hoodie would vanish on a dark card. */
 const PAPER = { bg: "#FBFAF7", ink: "#121110", soft: "#5C5853" };
 
 export function HomeHero({ y }: { y: SharedValue<number> }) {
@@ -29,22 +26,18 @@ export function HomeHero({ y }: { y: SharedValue<number> }) {
       { scale: interpolate(y.value, [-150, 0], [1.12, 1], Extrapolation.CLAMP) },
     ],
   }));
+  // The sun sinks a little faster than the mascot, so the two separate in depth.
+  const sun = useAnimatedStyle(() => ({
+    transform: [{ translateY: interpolate(y.value, [-150, 0, 300], [-10, 0, 110], Extrapolation.CLAMP) }],
+  }));
   return (
     <View style={[{ marginHorizontal: space.xl, height: 360, borderRadius: radius.xl, overflow: "hidden", backgroundColor: PAPER.bg }, shadow("#000", 16, 36, 0.12)]}>
-      <Animated.View style={[{ position: "absolute", right: -22, top: 92, bottom: 0, width: "70%" }, art]}>
+      {/* Behind the mascot: a red sun and a faint 汉, the seal motif of the app. */}
+      <Animated.View style={[{ position: "absolute", right: -56, bottom: -76, width: 280, height: 280, borderRadius: 140, backgroundColor: c.seal }, sun]} />
+      <Txt style={{ position: "absolute", right: -6, top: 70, fontSize: 210, lineHeight: 240, fontWeight: "900", color: "rgba(227,38,43,0.07)" }}>汉</Txt>
+      <Animated.View style={[{ position: "absolute", right: -40, bottom: 0, width: 236, height: 250 }, art]}>
         <Image source={MASCOT} style={{ width: "100%", height: "100%" }} contentFit="cover" contentPosition="top center" transition={250} />
       </Animated.View>
-      {/* Paper fades over the art so the words stay readable on any phone width. */}
-      <LinearGradient
-        colors={[PAPER.bg, "rgba(251,250,247,0.92)", "rgba(251,250,247,0)"]}
-        locations={[0, 0.3, 0.52]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={{ position: "absolute", inset: 0 }}
-      />
-      {/* …and over the top, where the title runs the full width. */}
-      <LinearGradient colors={[PAPER.bg, "rgba(251,250,247,0)"]} locations={[0.3, 0.5]} style={{ position: "absolute", inset: 0 }} />
-      <LinearGradient colors={["transparent", "rgba(227,38,43,0.10)"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 90 }} />
 
       <View style={{ flex: 1, padding: space.xl, justifyContent: "space-between" }}>
         <View style={{ gap: space.sm }}>
