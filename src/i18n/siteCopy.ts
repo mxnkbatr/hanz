@@ -8,7 +8,7 @@ export const siteCopy = {
   en: {
     auth_err_rate: "Please wait a moment and try again.",
     auth_err_exists: "An account with this email already exists. Please log in.",
-    auth_err_invalid: "Wrong email or password.",
+    auth_err_invalid: "Wrong phone number, email or password.",
     auth_err_unconfirmed: "This email is not confirmed yet. Please try logging in again shortly.",
     // Poland admission, 3+1 program (client, 2026-11-25)
     pla_eyebrow: "Poland · Admissions",
@@ -303,7 +303,7 @@ export const siteCopy = {
   mn: {
     auth_err_rate: "Түр хүлээгээд дахин оролдоно уу.",
     auth_err_exists: "Энэ имэйлээр бүртгэл аль хэдийн үүссэн байна. Нэвтэрнэ үү.",
-    auth_err_invalid: "Имэйл эсвэл нууц үг буруу байна.",
+    auth_err_invalid: "Утас, имэйл эсвэл нууц үг буруу байна.",
     auth_err_unconfirmed: "Имэйл баталгаажаагүй байна. Түр хүлээгээд дахин нэвтэрнэ үү.",
     // Poland admission, 3+1 program (client, 2026-11-25)
     pla_eyebrow: "Польш · Элсэлт",

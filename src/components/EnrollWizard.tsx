@@ -602,6 +602,11 @@ export function EnrollWizard({
           <button type="button" className="btn hsk-btn-ghost" onClick={() => go(-1)}>
             <span>{t("wz_back")}</span>
           </button>
+        ) : program ? (
+          <p className="wz-foot-picked">
+            <span>{t("wz_picked")}</span>
+            <strong>{t(program.labelKey)}</strong>
+          </p>
         ) : (
           <span />
         )}
@@ -658,20 +663,38 @@ function ProgramCard({
   onPick: () => void;
 }) {
   const { t } = useI18n();
+  const { travelLive } = useSiteContent();
   const from = program.plans.length ? Math.min(...program.plans.map((p) => p.amount)) : 0;
+  // A photo for every option where the site has one (course, trip, study abroad).
+  const trip = program.kind === "travel" ? travelLive.find((x) => `travel_${x.id}` === program.id) : undefined;
+  const image =
+    course?.image ?? trip?.image ?? (program.id === "university" ? "/images/hero-palace.webp" : "");
+  const sub = program.schedules.length > 0 ? t(program.schedules[0].labelKey) : t(`wz_sub_${program.id}`);
   return (
     <button type="button" className={`wz-program${active ? " is-on" : ""}`} onClick={onPick} aria-pressed={active}>
-      <span className="wz-program-media">
-        {course ? <SafeImage src={course.image} alt="" /> : <span aria-hidden>{program.kind === "travel" ? "旅" : program.id === "university" ? "学" : "询"}</span>}
+      <span className={`wz-program-media${image ? "" : " is-icon"}`}>
+        {image ? (
+          <SafeImage src={image} alt="" />
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 3.5 13.5" />
+            <path d="M8 8.5h8M8 11.5h5" />
+          </svg>
+        )}
       </span>
       <span className="wz-program-body">
         <strong>{t(program.labelKey)}</strong>
-        {program.schedules.length > 0 && <small>{t(program.schedules[0].labelKey)}</small>}
+        {sub && <small>{sub}</small>}
         {from > 0 && (
           <em>
             {program.plans.length > 1 ? t("wz_from").replace("{p}", formatPrice(from)) : formatPrice(from)}
           </em>
         )}
+      </span>
+      <span className="wz-program-tick" aria-hidden>
+        <svg viewBox="0 0 24 24">
+          <path d="M6 12.5l4 4 8-9" />
+        </svg>
       </span>
     </button>
   );

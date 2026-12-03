@@ -6,6 +6,7 @@ import { HelpGroups } from "../components/HelpGroups";
 import { useAuth } from "../lib/AuthContext";
 import { useI18n } from "../i18n/I18nContext";
 import { hapticLight } from "../lib/native";
+import { displayIdentity } from "../lib/phoneAuth";
 
 const LOCALE = { mn: "mn-MN", en: "en-GB", zh: "zh-CN" } as const;
 
@@ -16,7 +17,7 @@ const LOCALE = { mn: "mn-MN", en: "en-GB", zh: "zh-CN" } as const;
  */
 export function Profile() {
   const { t, lang } = useI18n();
-  const { user, loading, signOut, isAdmin } = useAuth();
+  const { user, loading, signOut, isAdmin } = useAuth();
 
   if (loading) {
     return (
@@ -28,7 +29,8 @@ export function Profile() {
 
   if (!user) return <GuestProfile />;
 
-  const email = user.email ?? "";
+  // Phone accounts sign in through an internal address; show the number instead.
+  const email = displayIdentity(user.email);
   const initial = (email.trim()[0] ?? "H").toUpperCase();
   const joined = user.created_at ? new Date(user.created_at) : null;
   // Browsers have no Mongolian month names (mn-MN falls back to English), so spell it out.

@@ -6,6 +6,7 @@ import { useAuth } from "../lib/AuthContext";
 import { useI18n } from "../i18n/I18nContext";
 import { hapticLight } from "../lib/native";
 import { ease } from "../lib/motion";
+import { authEmailFor, isEmailLike, normalizePhone } from "../lib/phoneAuth";
 
 type Mode = "login" | "signup";
 
@@ -42,16 +43,24 @@ export function Auth() {
     e.preventDefault();
     setError("");
     setInfo("");
-    if (!email.trim() || password.length < 6) {
-      setError(t("auth_err_fields"));
+    // Sign-up is by phone number; sign-in takes a phone number or (staff) an email.
+    const id = email.trim();
+    const authEmail = mode === "signup" ? (normalizePhone(id) ? authEmailFor(id) : "") : authEmailFor(id);
+    if (!authEmail) {
+      setError(mode === "signup" ? t("au_err_phone") : t("au_err_id"));
+      return;
+    }
+    if (password.length < 6) {
+      setError(t("au_err_pass"));
       return;
     }
     setBusy(true);
     void hapticLight();
-    const res = mode === "login" ? await signIn(email, password) : await signUp(email, password);
+    const res = mode === "login" ? await signIn(authEmail, password) : await signUp(authEmail, password);
     setBusy(false);
     if (res.error) {
-      setError(friendlyAuthError(res.error, t));
+      const phoneAccount = !isEmailLike(id);
+      setError(friendlyAuthError(res.error, t, phoneAccount));
       return;
     }
     if (mode === "signup") {
@@ -149,19 +158,22 @@ export function Auth() {
 
                 <form className="au-form" onSubmit={onSubmit} noValidate>
                   <label className="au-field">
-                    <span>{t("auth_email")}</span>
+                    <span>{mode === "signup" ? t("au_id_signup") : t("au_id_login")}</span>
                     <div className="au-input">
                       <svg viewBox="0 0 24 24" aria-hidden>
-                        <rect x="3" y="5" width="18" height="14" rx="3" />
-                        <path d="M4 7l8 6 8-6" />
+                        <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+                        <path d="M10.5 18.5h3" />
                       </svg>
                       <input
-                        type="email"
-                        autoComplete="email"
-                        inputMode="email"
+                        type={mode === "signup" ? "tel" : "text"}
+                        autoComplete={mode === "signup" ? "tel-national" : "username"}
+                        inputMode={mode === "signup" ? "tel" : "text"}
+                        autoCapitalize="none"
+                        spellCheck={false}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="name@email.com"
+                        placeholder={mode === "signup" ? t("au_id_ph") : `${t("au_id_ph")} / name@email.com`}
+                        maxLength={120}
                         required
                       />
                     </div>
@@ -206,7 +218,7 @@ export function Auth() {
                         )}
                       </button>
                     </div>
-                    {mode === "signup" && <small className="au-hint">{t("auth_err_fields")}</small>}
+                    {mode === "signup" && <small className="au-hint">{t("au_err_pass")}</small>}
                   </label>
 
                   <AnimatePresence>
@@ -249,10 +261,11 @@ export function Auth() {
 }
 
 /** Supabase error messages in the visitor's language. */
-function friendlyAuthError(message: string, t: (key: string) => string): string {
+function friendlyAuthError(message: string, t: (key: string) => string, phone = false): string {
   const m = message.toLowerCase();
   if (m.includes("rate limit")) return t("auth_err_rate");
-  if (m.includes("already registered") || m.includes("already exists")) return t("auth_err_exists");
+  if (m.includes("already registered") || m.includes("already exists"))
+    return phone ? t("au_err_exists_phone") : t("auth_err_exists");
   if (m.includes("invalid login")) return t("auth_err_invalid");
   if (m.includes("email not confirmed")) return t("auth_err_unconfirmed");
   return message;

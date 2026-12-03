@@ -24,3 +24,62 @@
     font-size: 11px !important;
   }
 }
+
+/* ── Enrol step 1: programme picker (2026-12-03) ── */
+html.site .page-enroll .wz-programs { gap: 10px; }
+html.site .page-enroll .wz-program {
+  grid-template-columns: 64px 1fr 26px;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+  border: 1.5px solid var(--gf-line, rgba(18, 17, 15, 0.1));
+  background: var(--bg-elev, #fff);
+  box-shadow: 0 10px 24px -22px rgba(0, 0, 0, 0.5);
+}
+html.site .page-enroll .wz-program.is-on {
+  border-color: #d7262d;
+  background: color-mix(in srgb, #d7262d 6%, var(--bg-elev, #fff));
+  box-shadow: 0 0 0 3px rgba(215, 38, 45, 0.12);
+}
+html.site .page-enroll .wz-program-media { width: 64px; height: 64px; border-radius: 12px; }
+html.site .page-enroll .wz-program-media.is-icon { background: rgba(215, 38, 45, 0.1); }
+html.site .page-enroll .wz-program-media.is-icon svg {
+  width: 28px; height: 28px; fill: none; stroke: #d7262d; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+html.site .page-enroll .wz-program-body { gap: 3px; min-width: 0; }
+html.site .page-enroll .wz-program-body strong { font-size: 15.5px; line-height: 1.25; }
+html.site .page-enroll .wz-program-body small { font-size: 13px; line-height: 1.35; }
+html.site .page-enroll .wz-program-body em { font-size: 14px; margin-top: 2px; }
+html.site .page-enroll .wz-program-tick {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--gf-line, rgba(18, 17, 15, 0.2));
+  display: grid; place-items: center; justify-self: end;
+}
+html.site .page-enroll .wz-program-tick svg {
+  width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0;
+}
+html.site .page-enroll .wz-program.is-on .wz-program-tick { background: #d7262d; border-color: #d7262d; }
+html.site .page-enroll .wz-program.is-on .wz-program-tick svg { opacity: 1; }
+
+/* footer: what is picked, on the left of "Үргэлжлүүлэх" */
+html.site .page-enroll .wz-foot-picked { margin: 0; display: grid; gap: 1px; min-width: 0; line-height: 1.2; }
+html.site .page-enroll .wz-foot-picked span { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gf-mute, #8a847d); }
+html.site .page-enroll .wz-foot-picked strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* phones: the enrol footer is a solid edge-to-edge bar like the tab bar */
+@media (max-width: 899px) {
+  html.site .app-shell .page-enroll .wz-foot {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(18, 17, 15, 0.08) !important;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) 18px !important;
+    background: var(--nav-bg, #fff) !important;
+    box-shadow: 0 -8px 24px -20px rgba(0, 0, 0, 0.35) !important;
+  }
+}
