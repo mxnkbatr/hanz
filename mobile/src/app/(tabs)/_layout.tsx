@@ -23,6 +23,10 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{t("nav_courses")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "book", selected: "book.fill" }} md="menu_book" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="abroad">
+        <NativeTabs.Trigger.Label>{t("a_abroad")}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: "graduationcap", selected: "graduationcap.fill" }} md="school" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="news">
         <NativeTabs.Trigger.Label>{t("nav_news")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "newspaper", selected: "newspaper.fill" }} md="newspaper" />

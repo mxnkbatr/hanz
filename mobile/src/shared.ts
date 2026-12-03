@@ -25,3 +25,5 @@ export { formatPrice, academy } from "../../src/data/content";
 export { programs, plansForLevel, programFromInterest, type Plan } from "../../src/data/enroll";
 export { authEmailFor, displayIdentity, normalizePhone } from "../../src/lib/phoneAuth";
 export { quizQuestions, shuffleIndices, type QuizQuestion } from "../../src/data/quiz";
+export { whyHanzMeta } from "../../src/data/content";
+export { universities, cityLabel, type University } from "../../src/data/universities";

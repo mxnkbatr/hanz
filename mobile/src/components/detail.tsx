@@ -2,7 +2,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
 import type { ReactNode } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 import Animated, {
   Extrapolation,
   interpolate,
@@ -65,7 +65,7 @@ export function ParallaxDetail({
 
       {/* Glass title bar */}
       <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 52 }, bar]}>
-        <BlurView tint={c.blurTint} intensity={85} style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: c.line }} />
+        <BlurView tint={c.blurTint} intensity={85} style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: c.line, backgroundColor: Platform.OS === "web" ? `${c.bg}E6` : undefined }} />
         <View style={{ position: "absolute", left: 70, right: 70, bottom: 14, alignItems: "center" }}>
           <Txt v="h3" numberOfLines={1}>
             {title}

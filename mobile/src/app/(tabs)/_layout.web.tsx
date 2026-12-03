@@ -40,6 +40,9 @@ export default function TabsLayoutWeb() {
               <TabTrigger name="courses" href="/courses" asChild>
                 <TabButton label={t("nav_courses")} md="menu_book" />
               </TabTrigger>
+              <TabTrigger name="abroad" href="/abroad" asChild>
+                <TabButton label={t("a_abroad")} md="school" />
+              </TabTrigger>
               <TabTrigger name="news" href="/news" asChild>
                 <TabButton label={t("nav_news")} md="newspaper" />
               </TabTrigger>

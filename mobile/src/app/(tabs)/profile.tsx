@@ -1,6 +1,5 @@
 import Constants from "expo-constants";
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import type { ReactNode } from "react";
 import { Linking, Switch, View } from "react-native";
 import Animated, { FadeInDown, useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
@@ -12,20 +11,10 @@ import { useAuth } from "@/lib/auth";
 import { useContent } from "@/lib/content";
 import { appLangs, useI18n } from "@/lib/i18n";
 import { themeOverrideSupported, usePrefs, type ThemeMode } from "@/lib/prefs";
+import { openSite } from "@/lib/site";
 import { cancelDailyHanzi, ensurePermission, remindersSupported } from "@/lib/reminders";
 import { displayIdentity, loc } from "@/shared";
-import { radius, shadow, space, useTheme, type Palette } from "@/theme";
-
-const SITE = "https://www.khanz.mn";
-
-/** Pages the app doesn't have yet open the website in an in-app browser sheet. */
-function openSite(path: string, c: Palette) {
-  void WebBrowser.openBrowserAsync(path.startsWith("http") ? path : `${SITE}${path}`, {
-    controlsColor: c.seal,
-    toolbarColor: c.bg,
-    presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
-  });
-}
+import { radius, shadow, space, useTheme } from "@/theme";
 
 function Group({ title, children, delay = 0 }: { title: string; children: ReactNode; delay?: number }) {
   const c = useTheme();

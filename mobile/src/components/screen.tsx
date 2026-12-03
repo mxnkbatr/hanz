@@ -1,7 +1,7 @@
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -36,7 +36,7 @@ export function GlassBar({ title, y, right }: { title: string; y: SharedValue<nu
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 48 }}>
       <Animated.View style={[{ position: "absolute", inset: 0 }, fade]}>
-        <BlurView tint={c.blurTint} intensity={80} style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: c.line }} />
+        <BlurView tint={c.blurTint} intensity={80} style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: c.line, backgroundColor: Platform.OS === "web" ? `${c.bg}E6` : undefined }} />
       </Animated.View>
       <Animated.View style={[{ position: "absolute", left: 0, right: 0, bottom: 12, alignItems: "center" }, fade]}>
         <Txt v="h3">{title}</Txt>
