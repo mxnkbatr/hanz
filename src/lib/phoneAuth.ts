@@ -18,7 +18,7 @@ export const isEmailLike = (input: string) => input.includes("@");
 /** The address Supabase sees for a phone number or a typed email; "" when neither is valid. */
 export function authEmailFor(input: string): string {
   const v = input.trim();
-  if (isEmailLike(v)) return v.toLowerCase();
+  if (isEmailLike(v)) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v.toLowerCase() : "";
   const phone = normalizePhone(v);
   return phone ? `${phone}@${PHONE_DOMAIN}` : "";
 }
