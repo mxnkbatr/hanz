@@ -1,6 +1,6 @@
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import type { ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
 import Animated, {
@@ -53,7 +53,10 @@ export function ParallaxDetail({
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 140 }}>
         <Animated.View style={[{ height: H, overflow: "hidden" }, hero]}>
-          <Img src={image} style={{ width: "100%", height: "100%" }} transition={0} />
+          {/* Where a zooming course card lands (iOS 18+). */}
+          <Link.AppleZoomTarget>
+            <Img src={image} style={{ width: "100%", height: "100%" }} transition={0} />
+          </Link.AppleZoomTarget>
           <LinearGradient colors={["rgba(0,0,0,0.35)", "transparent", "rgba(8,6,6,0.85)"]} locations={[0, 0.35, 1]} style={{ position: "absolute", inset: 0 }} />
           {heroOverlay}
         </Animated.View>

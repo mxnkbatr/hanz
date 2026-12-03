@@ -1,6 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
-import { View } from "react-native";
+import { Link, router, type Href } from "expo-router";
+import type { ReactNode } from "react";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { useI18n } from "@/lib/i18n";
 import { formatPrice, loc, plansForLevel, programFromInterest, programs, type CourseLive } from "@/shared";
@@ -33,7 +34,36 @@ export function useCourseText(c: CourseLive) {
   };
 }
 
-export const openCourse = (id: string) => router.push({ pathname: "/course/[id]", params: { id } });
+export const courseHref = (id: string): Href => ({ pathname: "/course/[id]", params: { id } });
+export const openCourse = (id: string) => router.push(courseHref(id));
+
+/**
+ * A course card that opens its page with the iOS 18 zoom: the card grows into the
+ * page's photo and shrinks back on swipe-down. Elsewhere it is a normal push.
+ */
+function ZoomLink({
+  id,
+  style,
+  cardStyle,
+  scaleTo,
+  children,
+}: {
+  id: string;
+  style: StyleProp<ViewStyle>;
+  cardStyle: StyleProp<ViewStyle>;
+  scaleTo?: number;
+  children: ReactNode;
+}) {
+  return (
+    <Link href={courseHref(id)} asChild>
+      <Tap style={StyleSheet.flatten(style)} scaleTo={scaleTo}>
+        <Link.AppleZoom>
+          <View style={StyleSheet.flatten(cardStyle)}>{children}</View>
+        </Link.AppleZoom>
+      </Tap>
+    </Link>
+  );
+}
 
 /** Tall photo card for the home carousel. */
 export function CourseCardTall({ course, width }: { course: CourseLive; width: number }) {
@@ -42,7 +72,7 @@ export function CourseCardTall({ course, width }: { course: CourseLive; width: n
   const txt = useCourseText(course);
   const { from } = coursePlans(course);
   return (
-    <Tap onPress={() => openCourse(course.id)} style={[{ width, height: width * 1.22, borderRadius: radius.xl, overflow: "hidden", backgroundColor: c.card }, shadow("#000", 14, 30, 0.16)]}>
+    <ZoomLink id={course.id} style={[{ width, height: width * 1.22, borderRadius: radius.xl }, shadow("#000", 14, 30, 0.16)]} cardStyle={{ flex: 1, borderRadius: radius.xl, overflow: "hidden", backgroundColor: c.card }}>
       <Img src={course.poster || course.image} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <LinearGradient
         colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.15)", "rgba(8,6,6,0.88)"]}
@@ -77,7 +107,7 @@ export function CourseCardTall({ course, width }: { course: CourseLive; width: n
           ) : null}
         </View>
       </View>
-    </Tap>
+    </ZoomLink>
   );
 }
 
@@ -90,11 +120,7 @@ export function CourseRow({ course }: { course: CourseLive }) {
   const seatsPct =
     course.seatsTotal && course.seatsLeft != null ? 1 - course.seatsLeft / course.seatsTotal : undefined;
   return (
-    <Tap
-      onPress={() => openCourse(course.id)}
-      scaleTo={0.975}
-      style={[{ backgroundColor: c.card, borderRadius: radius.xl, overflow: "hidden" }, shadow("#000", 8, 22, 0.07)]}
-    >
+    <ZoomLink id={course.id} scaleTo={0.975} style={[{ borderRadius: radius.xl }, shadow("#000", 8, 22, 0.07)]} cardStyle={{ backgroundColor: c.card, borderRadius: radius.xl, overflow: "hidden" }}>
       <View style={{ height: 168 }}>
         <Img src={course.poster || course.image} style={{ width: "100%", height: "100%" }} />
         <LinearGradient colors={["transparent", "rgba(8,6,6,0.75)"]} style={{ position: "absolute", inset: 0 }} />
@@ -131,6 +157,6 @@ export function CourseRow({ course }: { course: CourseLive }) {
           ) : null}
         </View>
       </View>
-    </Tap>
+    </ZoomLink>
   );
 }

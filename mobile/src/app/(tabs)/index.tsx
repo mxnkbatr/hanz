@@ -11,12 +11,14 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CourseCardTall } from "@/components/course";
+import { CourseCardTall, CourseRow } from "@/components/course";
+import { DailyHanzi } from "@/components/daily-hanzi";
 import { NewsRow } from "@/components/news";
 import { Icon, Img, SectionHead, Tap, Txt } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
+import { usePrefs } from "@/lib/prefs";
 import { displayIdentity, loc } from "@/shared";
 import { radius, shadow, space, useTheme } from "@/theme";
 
@@ -29,6 +31,8 @@ export default function Home() {
   const { width } = useWindowDimensions();
   const { courses, news, team, academy, refresh, refreshing, offline } = useContent();
   const { session } = useAuth();
+  const { level } = usePrefs();
+  const recommended = level ? courses.find((x) => x.id === `hsk${level}`) : undefined;
 
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -150,8 +154,45 @@ export default function Home() {
           </Animated.View>
         </View>
 
+        {/* Hanzi of the day */}
+        <Animated.View entering={enter(5)} style={{ marginBottom: space.xxl }}>
+          <DailyHanzi />
+        </Animated.View>
+
+        {/* For you: the quiz result, or an invitation to take it */}
+        <Animated.View entering={enter(6)} style={{ marginBottom: space.xxl }}>
+          {recommended ? (
+            <>
+              <SectionHead title={t("a_for_you")} action={t("a_retake")} onAction={() => router.push("/quiz")} />
+              <View style={{ paddingHorizontal: space.xl }}>
+                <CourseRow course={recommended} />
+              </View>
+            </>
+          ) : (
+            <View style={{ paddingHorizontal: space.xl }}>
+              <Tap
+                onPress={() => router.push("/quiz")}
+                style={[{ flexDirection: "row", alignItems: "center", gap: space.lg, padding: space.lg, borderRadius: radius.xl, backgroundColor: c.ink }, shadow("#000", 12, 28, 0.16)]}
+              >
+                <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: c.seal, alignItems: "center", justifyContent: "center", transform: [{ rotate: "-6deg" }] }}>
+                  <Txt style={{ color: "#fff", fontSize: 30, lineHeight: 36, fontWeight: "900" }}>级</Txt>
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt v="h3" color={c.bg}>
+                    {t("a_test_t")}
+                  </Txt>
+                  <Txt v="small" color={c.muted}>
+                    {t("a_test_d")}
+                  </Txt>
+                </View>
+                <Icon ios="arrow.right.circle.fill" md="arrow_circle_right" size={30} color={c.seal} />
+              </Tap>
+            </View>
+          )}
+        </Animated.View>
+
         {/* Courses carousel */}
-        <Animated.View entering={enter(5)}>
+        <Animated.View entering={enter(7)}>
           <SectionHead title={t("a_courses")} action={t("a_see_all")} onAction={() => router.navigate("/courses")} />
           <FlatList
             horizontal
@@ -166,7 +207,7 @@ export default function Home() {
         </Animated.View>
 
         {/* Teachers */}
-        <Animated.View entering={enter(6)} style={{ marginTop: space.md }}>
+        <Animated.View entering={enter(8)} style={{ marginTop: space.md }}>
           <SectionHead title={t("a_teachers")} />
           <FlatList
             horizontal
@@ -188,7 +229,7 @@ export default function Home() {
         </Animated.View>
 
         {/* News */}
-        <Animated.View entering={enter(7)} style={{ marginTop: space.lg }}>
+        <Animated.View entering={enter(9)} style={{ marginTop: space.lg }}>
           <SectionHead title={t("a_news")} action={t("a_see_all")} onAction={() => router.navigate("/news")} />
           <View style={{ paddingHorizontal: space.xl, gap: space.md }}>
             {news.slice(0, 3).map((n) => (
