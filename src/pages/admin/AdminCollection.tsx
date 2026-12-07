@@ -11,7 +11,7 @@ import {
   type CmsTable,
 } from "../../lib/cmsApi";
 import { emptyI18nText, loc, slugify, type I18nText } from "../../lib/i18nText";
-import { useI18n } from "../../i18n/I18nContext";
+import { lookup, useI18n } from "../../i18n/I18nContext";
 import { hapticLight } from "../../lib/native";
 import { useSiteContent } from "../../lib/SiteContentContext";
 
@@ -185,7 +185,8 @@ export function AdminCollection({
   ) as CollectionKey;
   const table = TABLE[key];
   const { t, lang } = useI18n();
-  const { teamLive, coursesLive } = useSiteContent();
+  const { teamLive, coursesLive, newsLive, productsLive, travelLive, universitiesLive, refresh } = useSiteContent();
+  const [importing, setImporting] = useState(false);
 
   // A course row saved before teachers existed keeps showing its default teachers; start the editor from those.
   function openRow(r: CmsRow) {
@@ -242,7 +243,7 @@ export function AdminCollection({
 
   useEffect(() => {
     if (params.get("new") !== "1") return;
-    openNew();
+    openNewSafe();
     const next = new URLSearchParams(params);
     next.delete("new");
     setParams(next, { replace: true });
@@ -379,15 +380,107 @@ export function AdminCollection({
     else await load();
   }
 
+  /** Built-in (code) items the site shows while this table is empty. */
+  const builtIn = (
+    key === "courses" ? coursesLive : key === "products" ? productsLive : key === "travel" ? travelLive : key === "universities" ? universitiesLive : newsLive
+  ).filter((x) => !("fromDb" in x && x.fromDb));
+
+  /** Text for one key in all three languages (empty when the key has no copy). */
+  const tri = (k?: string, own?: I18nText): I18nText => {
+    const one = (l: "mn" | "en" | "zh") => {
+      const v = own?.[l]?.trim();
+      if (v) return v;
+      if (!k) return "";
+      const got = lookup(l, k);
+      return got === k ? "" : got;
+    };
+    return { mn: one("mn"), en: one("en"), zh: one("zh") };
+  };
+
+  /**
+   * Copy the built-in items into the database so staff can edit them. While a table
+   * is empty the site shows these from code; as soon as it has one row it shows only
+   * the database — so this must run before anything new is added.
+   */
+  async function importBuiltIn() {
+    if (rows.length > 0 || builtIn.length === 0) return;
+    if (!confirm(`${builtIn.length} бичлэгийг өгөгдлийн сан руу хуулах уу?`)) return;
+    setImporting(true);
+    setErr("");
+    let failed = "";
+    for (const [i, raw] of builtIn.entries()) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const x = raw as any;
+      const row: Partial<CmsRow> = {
+        slug: x.id,
+        title: tri(x.titleKey, x.title),
+        body: tri(x.bodyKey || x.descKey, x.body),
+        tag: tri(x.tagKey, x.tag),
+        image_url: x.image || null,
+        hidden: false,
+        sort_order: i,
+      };
+      if (key === "news") Object.assign(row, { excerpt: tri(x.excerptKey, x.excerpt), filter_key: x.tagKey || "tag_academy", meta: x.href ? { href: x.href } : {} });
+      if (key === "products") Object.assign(row, { filter_key: x.cat || "books", price: x.price ?? 0, in_stock: x.inStock ?? true, meta: x.href ? { href: x.href } : {} });
+      if (key === "courses")
+        Object.assign(row, {
+          body: tri(x.descKey, x.body),
+          filter_key: x.filter || "beginner",
+          meta: {
+            highlights: (x.highlights ?? []).map((h: string) => tri(h).mn || h),
+            teacherIds: x.teacherIds ?? [],
+            poster: x.poster || undefined,
+          },
+        });
+      if (key === "travel")
+        Object.assign(row, {
+          highlights: (x.highlights ?? []).map((h: string) => tri(h).mn || h),
+          duration: x.duration ?? {},
+        });
+      if (key === "universities") Object.assign(row, { city: x.city ?? tri(x.cityKey), meta: x.cityKey ? { cityKey: x.cityKey } : {} });
+      const { error } = await createCms(table, row);
+      if (error) {
+        failed = `${x.id}: ${error}`;
+        break;
+      }
+    }
+    setImporting(false);
+    if (failed) setErr(failed);
+    await load();
+    await refresh();
+  }
+
+  function openNewSafe() {
+    // Adding to an empty table would hide every built-in item on the site.
+    if (rows.length === 0 && builtIn.length > 0) {
+      alert("Эхлээд доорх \"Хуулах\" товчоор сайтад одоо байгаа бичлэгүүдийг хуулна уу. Эс бөгөөс тэд сайтаас алга болно.");
+      return;
+    }
+    openNew();
+  }
+
   return (
     <div className="admin-page">
       <header className="admin-head">
         <h1>{t(TITLE_KEY[key])}</h1>
         <p>{t("admin_cms_lead")}</p>
-        <button type="button" className="admin-btn is-seal" onClick={openNew}>
+        <button type="button" className="admin-btn is-seal" onClick={openNewSafe}>
           + {t("admin_add")}
         </button>
       </header>
+
+      {rows.length === 0 && builtIn.length > 0 && (
+        <section className="admin-card admin-import">
+          <strong>Сайт одоогоор кодонд байгаа {builtIn.length} бичлэгийг харуулж байна</strong>
+          <p>
+            Тэдгээрийг засах, нуух боломжтой болгохын тулд нэг удаа өгөгдлийн сан руу хуулна уу. Шинэ бичлэг
+            нэмэхээс өмнө заавал хийнэ — эс бөгөөс одоогийн бүх бичлэг сайтаас алга болно.
+          </p>
+          <button type="button" className="admin-btn is-seal" disabled={importing} onClick={() => void importBuiltIn()}>
+            {importing ? t("auth_busy") : `${builtIn.length} бичлэгийг хуулах`}
+          </button>
+        </section>
+      )}
 
       <label className="admin-search">
         <span className="sr-only">{t("admin_search_cms")}</span>
@@ -907,7 +1000,7 @@ export function AdminCollection({
         <button
           type="button"
           className="admin-fab"
-          onClick={openNew}
+          onClick={openNewSafe}
           aria-label={t("admin_add")}
         >
           +

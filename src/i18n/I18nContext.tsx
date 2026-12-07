@@ -30,7 +30,8 @@ const offered = langs.filter((l) => !OFF.includes(l.code));
 const copy = siteCopy as Partial<Record<Lang, Record<string, string>>>;
 const anket = anketCopy as Partial<Record<Lang, Record<string, string>>>;
 
-function lookup(lang: Lang, key: string) {
+/** One key in one language (used by the admin import, outside React). */
+export function lookup(lang: Lang, key: string) {
   const features = featureKeys[lang] as Record<string, string>;
   const fallback = featureKeys.mn as Record<string, string>;
   return (
