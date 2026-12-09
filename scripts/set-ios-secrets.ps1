@@ -5,7 +5,7 @@
 # to Downloads as AuthKey_<KeyId>.p8, and mobile\.env.local.
 
 param(
-  [string]$KeyId = "444P92QQMU",
+  [string]$KeyId = "KP29VW43UG",
   [string]$IssuerId = "250361b9-1123-45b8-9b4f-c2e44ddffc72",
   [string]$Repo = "mxnkbatr/hanz"
 )
