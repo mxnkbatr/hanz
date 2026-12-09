@@ -13,6 +13,8 @@ type Ctx = {
   /** `name` is kept on the account (user_metadata.full_name) and shown in the app. */
   signUp: (identity: string, password: string, name?: string) => Promise<Result>;
   signOut: () => Promise<void>;
+  /** Removes the account for good (supabase/delete-account.sql), then signs out. */
+  deleteAccount: () => Promise<Result>;
 };
 
 const AuthCtx = createContext<Ctx | null>(null);
@@ -50,6 +52,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signOut() {
         await supabase.auth.signOut();
+      },
+      async deleteAccount() {
+        const { error } = await supabase.rpc("delete_my_account");
+        if (error) return { error: error.message };
+        await supabase.auth.signOut({ scope: "local" });
+        return {};
       },
     }),
     [session, ready],

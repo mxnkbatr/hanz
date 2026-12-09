@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Linking, Switch, View } from "react-native";
+import { Alert, Linking, Switch, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -111,7 +111,7 @@ export default function Menu() {
   const c = useTheme();
   const { t, lang, setLang } = useI18n();
   const insets = useSafeAreaInsets();
-  const { session, signOut } = useAuth();
+  const { session, signOut, deleteAccount } = useAuth();
   const { academy, branches } = useContent();
   const { level, theme, setTheme, reminder, setReminder } = usePrefs();
   const game = useGame();
@@ -184,7 +184,29 @@ export default function Menu() {
               ))}
             </View>
             {session ? (
-              <Button tone="ghost" title={t("a_sign_out")} onPress={() => void signOut()} style={{ height: 44 }} />
+              <View style={{ gap: 4 }}>
+                <Button tone="ghost" title={t("a_sign_out")} onPress={() => void signOut()} style={{ height: 44 }} />
+                <Tap
+                  onPress={() =>
+                    Alert.alert(t("u_del_title"), t("u_del_body"), [
+                      { text: t("u_del_cancel"), style: "cancel" },
+                      {
+                        text: t("u_del_ok"),
+                        style: "destructive",
+                        onPress: () =>
+                          void deleteAccount().then((r) => {
+                            if (r.error) Alert.alert(t("u_del_fail"), r.error);
+                          }),
+                      },
+                    ])
+                  }
+                  style={{ alignSelf: "center", paddingVertical: 6, paddingHorizontal: 12 }}
+                >
+                  <Txt v="caption" color={c.muted} style={{ textDecorationLine: "underline" }}>
+                    {t("u_del")}
+                  </Txt>
+                </Tap>
+              </View>
             ) : (
               <View style={{ gap: 8 }}>
                 <Txt v="small" color={c.muted}>
