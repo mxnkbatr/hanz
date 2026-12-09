@@ -1,0 +1,141 @@
+# Builds the Hanz Academy iOS app (mobile/) on a GitHub Mac, without Expo's
+# servers: expo prebuild -> xcodebuild archive -> signed .ipa.
+#
+# Signing is automatic through an App Store Connect API key, so no
+# certificates or profiles are kept in the repo. Repository secrets needed
+# (Settings -> Secrets and variables -> Actions):
+#   ASC_KEY_ID          App Store Connect API key ID
+#   ASC_ISSUER_ID       its Issuer ID
+#   ASC_KEY_P8          the full text of AuthKey_<ID>.p8
+#   SUPABASE_URL        same as EXPO_PUBLIC_SUPABASE_URL in mobile/.env.local
+#   SUPABASE_ANON_KEY   same as EXPO_PUBLIC_SUPABASE_ANON_KEY
+#
+# Run it: Actions -> "iOS build" -> Run workflow, or push a tag like ios-1.0.0.
+# The .ipa is attached to the run as an artifact; with "upload" on (default)
+# it is also sent to App Store Connect, where it shows up in TestFlight.
+
+name: iOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Also upload to TestFlight"
+        type: boolean
+        default: true
+  push:
+    tags: ["ios-*"]
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      TEAM_ID: 78XCG6RMZS
+      UPLOAD: ${{ github.event_name == 'push' || inputs.upload }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: App settings (.env.local)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          printf 'EXPO_PUBLIC_SUPABASE_URL=%s\nEXPO_PUBLIC_SUPABASE_ANON_KEY=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > .env.local
+
+      - name: App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+
+      - name: Generate the iOS project
+        run: npx expo prebuild --platform ios --clean --no-install && cd ios && pod install
+
+      - name: Find workspace and set build number
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          echo "WS=$WS" >> "$GITHUB_ENV"
+          echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
+          # Every run gets a higher build number, as App Store Connect requires.
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" "ios/$SCHEME/Info.plist"
+          xcodebuild -version
+
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            | tail -n 200
+
+      - name: Export .ipa
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>destination</key><string>export</string>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            -exportPath "$RUNNER_TEMP/out" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+          ls -la "$RUNNER_TEMP/out"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HanzAcademy-ipa-${{ github.run_number }}
+          path: ${{ runner.temp }}/out/*.ipa
+          retention-days: 14
+
+      - name: Upload to TestFlight
+        if: env.UPLOAD == 'true'
+        run: |
+          sed 's|<string>export</string>|<string>upload</string>|' \
+            "$RUNNER_TEMP/export.plist" > "$RUNNER_TEMP/upload.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            -exportPath "$RUNNER_TEMP/upload" \
+            -exportOptionsPlist "$RUNNER_TEMP/upload.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
