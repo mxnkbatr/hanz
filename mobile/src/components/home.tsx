@@ -1,14 +1,46 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { ScrollView, View } from "react-native";
-import Animated, { Extrapolation, FadeInRight, interpolate, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, View } from "react-native";
+import Animated, {
+  Easing,
+  Extrapolation,
+  FadeInRight,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+  ZoomIn,
+  type SharedValue,
+} from "react-native-reanimated";
 
 import { useI18n } from "@/lib/i18n";
+import { wordFor } from "@/lib/words";
+import { speakChinese } from "./daily-hanzi";
 import { openSite } from "@/lib/site";
 import { whyHanzMeta } from "@/shared";
 import { radius, shadow, space, useTheme } from "@/theme";
-import { Icon, Img, Tap, Txt } from "./ui";
+import { haptic, Icon, Img, Tap, Txt } from "./ui";
+
+/** What the mascot says, in turn, each time it is tapped; the Chinese is spoken aloud. */
+function useMascotLines() {
+  const { t, lang } = useI18n();
+  const [now] = useState(() => new Date());
+  const h = now.getHours();
+  const greet = h < 11 ? t("m_morning") : h < 18 ? t("m_day") : t("m_evening");
+  const w = wordFor(now);
+  const meaning = w ? w.options[w.correct][lang] : "";
+  return [
+    { text: greet, zh: "你好！" },
+    { text: w ? t("m_word").replace("{w}", `${w.hanzi} · ${meaning}`) : t("m_go"), zh: w ? w.hanzi : "加油！" },
+    { text: t("m_go"), zh: "加油！" },
+    { text: t("m_write"), zh: "我们一起写汉字吧！" },
+  ];
+}
 
 /** The KHANZ mascot (transparent PNG, 1000px), holding an HSK book. */
 const MASCOT = require("@/assets/images/mascot-hero.png");
@@ -26,6 +58,22 @@ export function HomeHero({ y }: { y: SharedValue<number> }) {
       { scale: interpolate(y.value, [-150, 0], [1.12, 1], Extrapolation.CLAMP) },
     ],
   }));
+  // Alive: a slow breath, a hop when tapped, and something new to say each time.
+  const lines = useMascotLines();
+  const [line, setLine] = useState(0);
+  const breath = useSharedValue(0);
+  const hop = useSharedValue(1);
+  useEffect(() => {
+    breath.set(withRepeat(withSequence(withTiming(-5, { duration: 1700, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 1700, easing: Easing.inOut(Easing.sin) })), -1));
+  }, [breath]);
+  const alive = useAnimatedStyle(() => ({ transform: [{ translateY: breath.value }, { scale: hop.value }] }));
+  const poke = () => {
+    hop.set(withSequence(withTiming(0.9, { duration: 90 }), withSpring(1, { damping: 5, stiffness: 300 })));
+    haptic.soft();
+    const next = (line + 1) % lines.length;
+    setLine(next);
+    speakChinese(lines[next].zh);
+  };
   // The sun sinks a little faster than the mascot, so the two separate in depth.
   const sun = useAnimatedStyle(() => ({
     transform: [{ translateY: interpolate(y.value, [-150, 0, 300], [-10, 0, 110], Extrapolation.CLAMP) }],
@@ -36,7 +84,11 @@ export function HomeHero({ y }: { y: SharedValue<number> }) {
       <Animated.View style={[{ position: "absolute", right: -56, bottom: -76, width: 280, height: 280, borderRadius: 140, backgroundColor: c.seal }, sun]} />
       <Txt style={{ position: "absolute", right: -6, top: 70, fontSize: 210, lineHeight: 240, fontWeight: "900", color: "rgba(227,38,43,0.07)" }}>汉</Txt>
       <Animated.View style={[{ position: "absolute", right: -40, bottom: 0, width: 236, height: 250 }, art]}>
-        <Image source={MASCOT} style={{ width: "100%", height: "100%" }} contentFit="cover" contentPosition="top center" transition={250} />
+        <Pressable onPress={poke} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel="KHANZ mascot">
+          <Animated.View style={[{ flex: 1, transformOrigin: "bottom center" }, alive]}>
+            <Image source={MASCOT} style={{ width: "100%", height: "100%" }} contentFit="cover" contentPosition="top center" transition={250} />
+          </Animated.View>
+        </Pressable>
       </Animated.View>
 
       <View style={{ flex: 1, padding: space.xl, justifyContent: "space-between" }}>
@@ -55,9 +107,15 @@ export function HomeHero({ y }: { y: SharedValue<number> }) {
               {t("a_hero2_2")}
             </Txt>
           </View>
-          <Txt v="small" color={PAPER.soft} style={{ maxWidth: "48%" }}>
-            {t("a_hero2_tags")}
-          </Txt>
+          {/* Speech bubble; its tail points at the mascot. Tapping it also pokes him. */}
+          <Animated.View key={line} entering={ZoomIn.springify().damping(12)} style={{ alignSelf: "flex-start", maxWidth: "52%", marginTop: 4, transformOrigin: "right center" }}>
+            <Pressable onPress={poke} style={[{ paddingHorizontal: 12, paddingVertical: 9, borderRadius: 16, borderBottomRightRadius: 4, backgroundColor: "#fff", borderWidth: 1, borderColor: "rgba(18,17,16,0.08)" }, shadow("#000", 6, 14, 0.1)]}>
+              <Txt v="small" color={PAPER.ink} style={{ fontWeight: "600" }}>
+                {lines[line].text}
+              </Txt>
+            </Pressable>
+            <View style={{ position: "absolute", right: -7, bottom: 6, width: 14, height: 14, backgroundColor: "#fff", transform: [{ rotate: "45deg" }], borderRightWidth: 1, borderTopWidth: 1, borderColor: "rgba(18,17,16,0.08)" }} />
+          </Animated.View>
         </View>
         <Tap
           onPress={() => router.navigate("/courses")}

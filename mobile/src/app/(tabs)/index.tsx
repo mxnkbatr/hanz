@@ -8,53 +8,21 @@ import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
-  ZoomIn,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CourseCardTall, CourseRow } from "@/components/course";
 import { DailyHanzi } from "@/components/daily-hanzi";
+import { ContinueCard } from "@/components/progress";
 import { HomeHero, LevelTestCard, ProgramCards, ScholarshipBanner, StatsCard, WhyKhanz } from "@/components/home";
+import { Bell, RoundButton } from "@/components/header";
 import { NewsRow } from "@/components/news";
 import { Icon, Img, SectionHead, Tap, Txt } from "@/components/ui";
 import { useContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
-import { useInbox } from "@/lib/inbox";
 import { usePrefs } from "@/lib/prefs";
 import { loc } from "@/shared";
 import { radius, shadow, space, useTheme } from "@/theme";
-
-function RoundButton({ onPress, children }: { onPress: () => void; children: React.ReactNode }) {
-  const c = useTheme();
-  return (
-    <Tap
-      onPress={onPress}
-      style={[{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, alignItems: "center", justifyContent: "center" }, shadow("#000", 4, 12, 0.08)]}
-    >
-      {children}
-    </Tap>
-  );
-}
-
-/** Bell with the unread count; the badge pops in when something new arrives. */
-function Bell() {
-  const c = useTheme();
-  const { unread } = useInbox();
-  return (
-    <RoundButton onPress={() => router.push("/notifications")}>
-      <Icon ios={unread ? "bell.badge.fill" : "bell"} md="notifications" size={17} color={unread ? c.seal : c.ink} />
-      {unread ? (
-        <Animated.View
-          key={unread}
-          entering={ZoomIn.springify().damping(10)}
-          style={{ position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: c.seal, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: c.bg }}
-        >
-          <Txt style={{ color: "#fff", fontSize: 10, lineHeight: 12, fontWeight: "800" }}>{unread > 9 ? "9+" : unread}</Txt>
-        </Animated.View>
-      ) : null}
-    </RoundButton>
-  );
-}
 
 const enter = (i: number) => FadeInDown.delay(60 + i * 70).springify().damping(18).stiffness(140);
 
@@ -128,6 +96,11 @@ export default function Home() {
               </Txt>
             </Tap>
           ))}
+        </Animated.View>
+
+        {/* Pick up where you left off */}
+        <Animated.View entering={enter(3)} style={{ marginTop: space.xl }}>
+          <ContinueCard />
         </Animated.View>
 
         {/* Programmes */}

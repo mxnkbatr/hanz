@@ -19,8 +19,14 @@ export function useNewsText(n: NewsLive) {
 
 export const openNews = (id: string) => router.push({ pathname: "/news/[id]", params: { id } });
 
+/** Minutes to read, at ~180 words a minute; never less than one. */
+export function readMinutes(text: string) {
+  return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 180));
+}
+
 export function NewsRow({ item }: { item: NewsLive }) {
   const c = useTheme();
+  const { t } = useI18n();
   const txt = useNewsText(item);
   return (
     <Tap
@@ -28,17 +34,33 @@ export function NewsRow({ item }: { item: NewsLive }) {
       scaleTo={0.98}
       style={[{ flexDirection: "row", gap: space.md, backgroundColor: c.card, borderRadius: radius.lg, padding: 10 }, shadow("#000", 6, 18, 0.05)]}
     >
-      <Img src={item.image} style={{ width: 96, height: 96, borderRadius: radius.md }} />
-      <View style={{ flex: 1, justifyContent: "center", gap: 6, paddingRight: 6 }}>
-        <Txt v="caption" color={c.seal}>
-          {txt.tag} · {item.date}
-        </Txt>
+      <Img src={item.image} style={{ width: 104, height: 104, borderRadius: radius.md }} />
+      <View style={{ flex: 1, justifyContent: "center", gap: 6, paddingRight: 4 }}>
+        <View style={{ alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: c.sealSoft }}>
+          <Txt v="caption" color={c.seal} style={{ fontSize: 11 }}>
+            {txt.tag}
+          </Txt>
+        </View>
         <Txt v="h3" numberOfLines={2}>
           {txt.title}
         </Txt>
-        <Txt v="small" muted numberOfLines={1}>
-          {txt.excerpt}
-        </Txt>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            <Icon ios="calendar" md="calendar_today" size={12} color={c.muted} />
+            <Txt v="caption" muted>
+              {item.date}
+            </Txt>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            <Icon ios="clock" md="schedule" size={12} color={c.muted} />
+            <Txt v="caption" muted>
+              {t("n_read").replace("{n}", String(readMinutes(txt.body || txt.excerpt)))}
+            </Txt>
+          </View>
+        </View>
+      </View>
+      <View style={{ justifyContent: "center" }}>
+        <Icon ios="chevron.right" md="chevron_right" size={13} color={c.muted} />
       </View>
     </Tap>
   );

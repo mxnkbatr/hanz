@@ -104,6 +104,11 @@ function splitStyle(style: StyleProp<ViewStyle>) {
   for (const [k, v] of Object.entries(flat)) (OUTER_KEYS.has(k) ? outer : inner)[k] = v;
   // A positioned or flexed Pressable passes its size down to the visible view.
   if (outer.flex != null || outer.flexGrow != null) inner.flexGrow = 1;
+  // A percentage width is relative to the parent, so it belongs on the Pressable.
+  if (typeof inner.width === "string" && inner.width.endsWith("%")) {
+    outer.width = inner.width;
+    inner.width = "100%";
+  }
   return { outer: outer as ViewStyle, inner: inner as ViewStyle };
 }
 

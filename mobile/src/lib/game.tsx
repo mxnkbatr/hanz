@@ -114,9 +114,20 @@ type Progress = {
   bestMatch: number;
   streak: number;
   lastDay: number;
+  /** XP earned per day (day number → XP), last 60 days, for the activity chart. */
+  days: Record<string, number>;
 };
 
-const EMPTY: Progress = { xp: 0, stars: {}, bestSpeed: 0, bestMatch: 0, streak: 0, lastDay: 0 };
+const EMPTY: Progress = { xp: 0, stars: {}, bestSpeed: 0, bestMatch: 0, streak: 0, lastDay: 0, days: {} };
+
+/** Adds today's XP and drops days older than 60. */
+function logDay(days: Record<string, number>, n: number) {
+  const today = dayNumber();
+  const next: Record<string, number> = {};
+  for (const [d, v] of Object.entries(days)) if (Number(d) > today - 60) next[d] = v;
+  next[today] = (next[today] ?? 0) + n;
+  return next;
+}
 const KEY = "hanz-game-v1";
 
 type Ctx = Progress & {
@@ -167,7 +178,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return {
       ...p,
       ready,
-      addXp: (n) => save((cur) => ({ ...touchDay(cur), xp: cur.xp + n })),
+      addXp: (n) => save((cur) => ({ ...touchDay(cur), xp: cur.xp + n, days: logDay(cur.days ?? {}, n) })),
       finishStage: (id, stars) => save((cur) => ({ ...cur, stars: { ...cur.stars, [id]: Math.max(cur.stars[id] ?? 0, stars) } })),
       setBestSpeed: (score) => {
         const best = score > p.bestSpeed;

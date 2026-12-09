@@ -1,3 +1,4 @@
+import * as Crypto from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
@@ -8,6 +9,8 @@ import { SheetHeader } from "@/components/screen";
 import { Button, haptic, Icon, Tap, Txt } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { registerPush } from "@/lib/push";
+import { ensurePermission } from "@/lib/reminders";
 import { supabase } from "@/lib/supabase";
 import { displayIdentity, formatPrice, normalizePhone, plansForLevel, programs } from "@/shared";
 import { radius, space, useTheme } from "@/theme";
@@ -49,7 +52,9 @@ export default function Enroll() {
     ]
       .filter(Boolean)
       .join("\n");
-    const base = { name: name.trim(), phone: ph, kind: "course", interest: "intensive", child_age: null, message };
+    // Our own id, so the payment step can find this row (guests can't read it back).
+    const id = Crypto.randomUUID();
+    const base = { id, name: name.trim(), phone: ph, kind: "course", interest: "intensive", child_age: null, message };
     let { error } = await supabase
       .from("enrollments")
       .insert({ ...base, hsk_level: level, plan: plan?.id ?? null, plan_price: plan?.amount ?? null });
@@ -62,6 +67,13 @@ export default function Enroll() {
       return;
     }
     haptic.success();
+    // Ask once, at the moment it obviously helps: "we'll tell you when it's confirmed".
+    if (session) void ensurePermission().then((ok) => ok && registerPush());
+    // A paid plan goes straight on to QPay; otherwise the thank-you screen.
+    if (plan?.amount) {
+      router.replace({ pathname: "/pay", params: { id } });
+      return;
+    }
     setPhase("done");
   }
 

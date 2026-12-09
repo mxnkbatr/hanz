@@ -12,8 +12,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ProgressRing, WeekChart } from "@/components/progress";
 import { GlassBar, LargeTitle } from "@/components/screen";
 import { Appear, haptic, Icon, Tap, Txt } from "@/components/ui";
+import { useCards } from "@/lib/cards";
 import { levelFromXp, STAGES, useGame, WORLDS, type Stage, type WorldId } from "@/lib/game";
 import { useI18n } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
@@ -38,9 +40,11 @@ function PlayerCard() {
     <Appear style={[{ marginHorizontal: space.xl, borderRadius: radius.xl, backgroundColor: c.ink, padding: space.lg, overflow: "hidden" }, shadow("#000", 14, 30, 0.2)]}>
       <Txt style={{ position: "absolute", right: -18, top: -46, fontSize: 170, lineHeight: 200, fontWeight: "900", color: c.seal, opacity: 0.22 }}>玩</Txt>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-        <View style={{ width: 64, height: 64, borderRadius: 32, overflow: "hidden", backgroundColor: "#FBFAF7", borderWidth: 3, borderColor: c.seal }}>
-          <Image source={MASCOT} style={{ width: 64, height: 64 }} contentFit="cover" contentPosition={{ top: "-4%", left: "50%" }} />
-        </View>
+        <ProgressRing value={into / need} size={72} stroke={4} color="#FFB020" track="rgba(127,127,127,0.35)">
+          <View style={{ width: 60, height: 60, borderRadius: 30, overflow: "hidden", backgroundColor: "#FBFAF7" }}>
+            <Image source={MASCOT} style={{ width: 60, height: 60 }} contentFit="cover" contentPosition={{ top: "-4%", left: "50%" }} />
+          </View>
+        </ProgressRing>
         <View style={{ flex: 1, gap: 6 }}>
           <Txt v="h2" color={c.bg}>
             {t("g_level").replace("{n}", String(level))}
@@ -76,7 +80,7 @@ function PlayerCard() {
   );
 }
 
-function ModeCard({ title, sub, ios, md, color, onPress, delay }: { title: string; sub: string; ios: string; md: string; color: string; onPress: () => void; delay: number }) {
+function ModeCard({ title, sub, ios, md, color, onPress, delay, badge }: { title: string; sub: string; ios: string; md: string; color: string; onPress: () => void; delay: number; badge?: string }) {
   const c = useTheme();
   return (
     <Appear index={delay / 60} style={{ width: 168 }}>
@@ -84,8 +88,17 @@ function ModeCard({ title, sub, ios, md, color, onPress, delay }: { title: strin
         <View style={{ position: "absolute", right: -18, bottom: -18, opacity: 0.25 }}>
           <Icon ios={ios as never} md={md as never} size={110} color="#fff" />
         </View>
-        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.25)", alignItems: "center", justifyContent: "center" }}>
-          <Icon ios={ios as never} md={md as never} size={22} color="#fff" />
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.25)", alignItems: "center", justifyContent: "center" }}>
+            <Icon ios={ios as never} md={md as never} size={22} color="#fff" />
+          </View>
+          {badge ? (
+            <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: "#fff" }}>
+              <Txt v="caption" color={color} style={{ fontWeight: "900" }}>
+                {badge}
+              </Txt>
+            </View>
+          ) : null}
         </View>
         <View>
           <Txt v="h3" color="#fff">
@@ -161,6 +174,7 @@ export default function Play() {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const game = useGame();
+  const cards = useCards();
   const { level: placement } = usePrefs();
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -192,11 +206,24 @@ export default function Play() {
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: 150 }}>
         <LargeTitle title={t("g_tab")} y={y} />
         <PlayerCard />
+        <View style={{ marginTop: space.lg }}>
+          <WeekChart />
+        </View>
 
         <Txt v="h2" style={{ marginHorizontal: space.xl, marginTop: space.xxl, marginBottom: space.md }}>
           {t("g_modes")}
         </Txt>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl, gap: space.md, paddingBottom: space.md }}>
+          <ModeCard
+            title={t("c_title")}
+            sub={t("c_sub")}
+            ios="rectangle.stack.fill"
+            md="style"
+            color="#0EA5A4"
+            delay={0}
+            badge={cards.dueCount ? t("c_due").replace("{n}", String(cards.dueCount)) : undefined}
+            onPress={() => router.push("/game/cards")}
+          />
           <ModeCard
             title={t("w_title")}
             sub={t("w_sub")}

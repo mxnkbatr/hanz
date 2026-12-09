@@ -1,19 +1,23 @@
 import Constants from "expo-constants";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Linking, Switch, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GlassBar, LargeTitle } from "@/components/screen";
+import { MyEnrollments } from "@/components/my-enrollments";
+import { BrandRow } from "@/components/header";
+import { GlassBar } from "@/components/screen";
 import { Appear, Button, haptic, Icon, Tap, Txt } from "@/components/ui";
-import { useAuth } from "@/lib/auth";
+import { displayName, useAuth } from "@/lib/auth";
 import { useContent } from "@/lib/content";
+import { useGame } from "@/lib/game";
 import { appLangs, useI18n } from "@/lib/i18n";
 import { themeOverrideSupported, usePrefs, type ThemeMode } from "@/lib/prefs";
 import { openSite } from "@/lib/site";
 import { cancelDailyHanzi, ensurePermission, remindersSupported } from "@/lib/reminders";
-import { displayIdentity, loc } from "@/shared";
+import { loc } from "@/shared";
 import { radius, shadow, space, useTheme } from "@/theme";
 
 function Group({ title, children, delay = 0 }: { title: string; children: ReactNode; delay?: number }) {
@@ -100,6 +104,8 @@ function Segmented<T extends string>({ value, options, onChange }: { value: T; o
   );
 }
 
+const MASCOT = require("@/assets/images/mascot-hero.png");
+
 /** The fourth tab: account, everything else the academy offers, settings, contact. */
 export default function Menu() {
   const c = useTheme();
@@ -108,11 +114,12 @@ export default function Menu() {
   const { session, signOut } = useAuth();
   const { academy, branches } = useContent();
   const { level, theme, setTheme, reminder, setReminder } = usePrefs();
+  const game = useGame();
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     y.value = e.contentOffset.y;
   });
-  const who = session?.user?.email ? displayIdentity(session.user.email) : "";
+  const who = displayName(session);
 
   const toggleReminder = async (on: boolean) => {
     if (on) {
@@ -128,40 +135,91 @@ export default function Menu() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: 140 }}>
-        <LargeTitle title={t("a_menu")} y={y} />
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + space.md, paddingBottom: 140 }}>
+        <BrandRow />
+        <View style={{ paddingHorizontal: space.xl, marginTop: space.xl, marginBottom: space.lg }}>
+          <Txt style={{ position: "absolute", right: 10, top: -36, fontSize: 150, lineHeight: 170, fontWeight: "900", color: c.sealSoft }}>我</Txt>
+          <Txt v="title" style={{ fontSize: 40, lineHeight: 46 }}>
+            {t("a_menu")}
+          </Txt>
+        </View>
         <View style={{ paddingHorizontal: space.xl, gap: space.xxl }}>
-          {/* Account card */}
-          <Appear style={[{ borderRadius: radius.xl, padding: space.xl, backgroundColor: c.ink, overflow: "hidden", gap: space.lg }, shadow("#000", 16, 34, 0.2)]}>
-            <Txt style={{ position: "absolute", right: -10, top: -30, fontSize: 170, lineHeight: 200, fontWeight: "900", color: c.seal, opacity: 0.9 }}>汉</Txt>
+          {/* Profile dashboard */}
+          <Appear style={[{ borderRadius: radius.xl, padding: space.lg, backgroundColor: c.ink, overflow: "hidden", gap: space.lg }, shadow("#000", 16, 34, 0.2)]}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(127,127,127,0.25)", alignItems: "center", justifyContent: "center" }}>
-                <Icon ios="person.fill" md="person" size={26} color={c.bg} />
+              <View style={{ width: 64, height: 64, borderRadius: 32, overflow: "hidden", backgroundColor: "#FBFAF7", borderWidth: 3, borderColor: c.seal }}>
+                <Image source={MASCOT} style={{ width: 64, height: 64 }} contentFit="cover" contentPosition={{ top: "-4%", left: "50%" }} />
               </View>
-              <Tap
-                onPress={() => router.push("/quiz")}
-                style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: c.seal }}
-              >
-                <Icon ios="graduationcap.fill" md="school" size={14} color="#fff" />
-                <Txt v="caption" color="#fff">
-                  {level ? `${t("a_level_mine")}: HSK ${level}` : t("a_level_none")}
+              <View style={{ flex: 1, gap: 4 }}>
+                <Txt v="h2" color={c.bg} numberOfLines={1}>
+                  {who || t("a_guest_t")}
                 </Txt>
-              </Tap>
+                <Tap
+                  onPress={() => router.push("/quiz")}
+                  style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: c.seal }}
+                >
+                  <Icon ios="graduationcap.fill" md="school" size={13} color="#fff" />
+                  <Txt v="caption" color="#fff">
+                    {level ? `${t("a_level_mine")}: HSK ${level}` : t("a_level_none")}
+                  </Txt>
+                </Tap>
+              </View>
             </View>
-            <View style={{ gap: 4 }}>
-              <Txt v="title" color={c.bg}>
-                {who || t("a_guest_t")}
-              </Txt>
-              <Txt v="small" color={c.muted}>
-                {who ? t("a_signed_in_as") : t("a_guest_d")}
-              </Txt>
+            {/* Progress at a glance */}
+            <View style={{ flexDirection: "row", gap: space.sm }}>
+              {[
+                { ios: "bolt.fill", md: "bolt", color: "#5EC8FF", n: String(game.xp), d: t("u_xp") },
+                { ios: "flame.fill", md: "local_fire_department", color: "#FF7A1A", n: String(game.streak), d: t("u_streak") },
+                { ios: "star.fill", md: "star", color: "#FFB020", n: String(game.totalStars), d: t("u_stars") },
+              ].map((s) => (
+                <View key={s.d} style={{ flex: 1, padding: 10, borderRadius: radius.md, backgroundColor: "rgba(127,127,127,0.18)", gap: 2 }}>
+                  <Icon ios={s.ios as never} md={s.md as never} size={16} color={s.color} />
+                  <Txt v="h3" color={c.bg}>
+                    {s.n}
+                  </Txt>
+                  <Txt v="caption" color={c.muted} style={{ fontSize: 10.5 }} numberOfLines={1}>
+                    {s.d}
+                  </Txt>
+                </View>
+              ))}
             </View>
             {session ? (
-              <Button tone="ghost" title={t("a_sign_out")} onPress={() => void signOut()} style={{ alignSelf: "flex-start", height: 44 }} />
+              <Button tone="ghost" title={t("a_sign_out")} onPress={() => void signOut()} style={{ height: 44 }} />
             ) : (
-              <Button title={t("a_sign_in")} onPress={() => router.push("/sign-in")} style={{ alignSelf: "flex-start", height: 46 }} />
+              <View style={{ gap: 8 }}>
+                <Txt v="small" color={c.muted}>
+                  {t("u_dash_guest")}
+                </Txt>
+                <Button title={t("a_sign_in")} onPress={() => router.push("/sign-in")} style={{ height: 46 }} />
+              </View>
             )}
           </Appear>
+
+          {/* Quick actions */}
+          <View style={{ gap: space.sm }}>
+            <Txt v="label" muted style={{ marginLeft: 4 }}>
+              {t("u_quick")}
+            </Txt>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+              {[
+                { ios: "rectangle.stack.fill", md: "style", color: "#0EA5A4", label: t("c_title"), go: () => router.push("/game/cards") },
+                { ios: "pencil.and.scribble", md: "draw", color: c.ink, label: t("w_title"), go: () => router.push("/game/write") },
+                { ios: "bell.fill", md: "notifications", color: "#E08A1E", label: t("a_inbox"), go: () => router.push("/notifications") },
+                { ios: "square.and.pencil", md: "edit_square", color: c.seal, label: t("a_quick_enroll"), go: () => router.push("/enroll") },
+              ].map((q) => (
+                <Tap key={q.label} onPress={q.go} style={[{ width: "48.5%", flexDirection: "row", alignItems: "center", gap: 10, padding: space.md, borderRadius: radius.lg, backgroundColor: c.card }, shadow("#000", 4, 12, 0.05)]}>
+                  <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: q.color, alignItems: "center", justifyContent: "center" }}>
+                    <Icon ios={q.ios as never} md={q.md as never} size={18} color={q.color === c.ink ? c.bg : "#fff"} />
+                  </View>
+                  <Txt v="small" style={{ flex: 1, fontWeight: "700" }} numberOfLines={2}>
+                    {q.label}
+                  </Txt>
+                </Tap>
+              ))}
+            </View>
+          </View>
+
+          <MyEnrollments />
 
           <Group title={t("a_programs")} delay={60}>
             <Row ios="building.columns.fill" md="account_balance" tint="#2F6FEB" label={t("a_uni")} onPress={() => openSite("/university", c)} />
@@ -221,6 +279,25 @@ export default function Menu() {
             <Row ios="envelope.fill" md="mail" label={academy.email} onPress={() => Linking.openURL(`mailto:${academy.email}`)} />
             <Row ios="globe" md="public" label={t("a_website")} detail="khanz.mn" onPress={() => openSite("/", c)} last />
           </Group>
+
+          {/* Social */}
+          <View style={{ alignItems: "center", gap: space.md }}>
+            <Txt v="label" muted>
+              {t("u_follow")}
+            </Txt>
+            <View style={{ flexDirection: "row", gap: space.md }}>
+              {[
+                { ios: "f.cursive", md: "thumb_up", color: "#1877F2", go: () => Linking.openURL(academy.facebook) },
+                { ios: "camera.fill", md: "photo_camera", color: "#E1306C", go: () => Linking.openURL(academy.instagram) },
+                { ios: "bubble.left.fill", md: "chat", color: "#0084FF", go: () => Linking.openURL(academy.messenger) },
+                { ios: "phone.fill", md: "call", color: c.success, go: () => academy.phoneRaw?.[0] && Linking.openURL(`tel:${academy.phoneRaw[0]}`) },
+              ].map((s) => (
+                <Tap key={s.color} onPress={s.go} style={[{ width: 48, height: 48, borderRadius: 24, backgroundColor: s.color, alignItems: "center", justifyContent: "center" }, shadow(s.color, 6, 14, 0.25)]}>
+                  <Icon ios={s.ios as never} md={s.md as never} size={20} color="#fff" />
+                </Tap>
+              ))}
+            </View>
+          </View>
 
           <Txt v="caption" muted style={{ textAlign: "center" }}>
             {academy.hours}
