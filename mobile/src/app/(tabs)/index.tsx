@@ -1,37 +1,40 @@
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
-import { Platform, FlatList, Linking, RefreshControl, useWindowDimensions, View } from "react-native";
+import { useState } from "react";
+import { FlatList, Platform, RefreshControl, useWindowDimensions, View } from "react-native";
 import Animated, {
   Extrapolation,
   FadeInDown,
   interpolate,
+  runOnJS,
+  useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CourseCardTall, CourseRow } from "@/components/course";
 import { DailyHanzi } from "@/components/daily-hanzi";
-import { ContinueCard } from "@/components/progress";
-import { HomeHero, LevelTestCard, ProgramCards, ScholarshipBanner, StatsCard, WhyKhanz } from "@/components/home";
-import { Bell, RoundButton } from "@/components/header";
+import { Bell } from "@/components/header";
+import { LevelTestCard, ProgramCards, ScholarshipBanner, WhyKhanz } from "@/components/home";
+import { EnrollCard, GAP, HeroToday, LevelCarousel, QuickRow, StatsRow, StreakPill, WeekCard } from "@/components/home-today";
 import { NewsRow } from "@/components/news";
-import { Icon, Img, SectionHead, Tap, Txt } from "@/components/ui";
+import { Img, SectionHead, Txt } from "@/components/ui";
 import { useContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { loc } from "@/shared";
-import { radius, shadow, space, useTheme } from "@/theme";
+import { hanziSerif, shadow, space, useTheme } from "@/theme";
 
-const enter = (i: number) => FadeInDown.delay(60 + i * 70).springify().damping(18).stiffness(140);
+/** Cards rise in one after another, 60 ms apart. */
+const enter = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(140);
 
 export default function Home() {
   const c = useTheme();
   const { t, lang } = useI18n();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const { courses, news, team, academy, refresh, refreshing, offline } = useContent();
+  const { height } = useWindowDimensions();
+  const { courses, news, team, refresh, refreshing, offline } = useContent();
   const { level } = usePrefs();
   const recommended = level ? courses.find((x) => x.id === `hsk${level}`) : undefined;
 
@@ -41,20 +44,16 @@ export default function Home() {
   });
   const barStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [20, 80], [0, 1], Extrapolation.CLAMP) }));
 
-  const cardW = Math.min(width * 0.72, 320);
-  const phone = academy.phoneRaw?.[0];
-
-  const quick = [
-    { key: "a_quick_enroll", ios: "square.and.pencil", md: "edit_square", run: () => router.push("/enroll") },
-    { key: "a_quick_call", ios: "phone", md: "call", run: () => phone && Linking.openURL(`tel:${phone}`) },
-    { key: "a_quick_chat", ios: "ellipsis.message", md: "sms", run: () => Linking.openURL(academy.messenger) },
-    {
-      key: "a_quick_map",
-      ios: "mappin.and.ellipse",
-      md: "location_on",
-      run: () => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent("Union Building, Ulaanbaatar")}`),
+  // Stats count up once their row scrolls into view.
+  const [statsY, setStatsY] = useState(0);
+  const [statsSeen, setStatsSeen] = useState(false);
+  useAnimatedReaction(
+    () => statsY > 0 && y.value + height > statsY + 60,
+    (now, before) => {
+      if (now && !before) runOnJS(setStatsSeen)(true);
     },
-  ] as const;
+    [statsY, height],
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -62,104 +61,69 @@ export default function Home() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top + 66, paddingBottom: 140 }}
+        contentContainerStyle={{ paddingTop: insets.top + 68, paddingBottom: 110 + insets.bottom }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.seal} progressViewOffset={insets.top + 50} />}
       >
         <Animated.View entering={enter(0)}>
-          <HomeHero y={y} />
+          <HeroToday y={y} />
         </Animated.View>
 
-        <Animated.View entering={enter(1)} style={{ marginTop: space.lg }}>
-          <StatsCard
-            stats={[
-              { n: academy.graduates, k: "a_graduates", ios: "person.3.fill", md: "groups" },
-              { n: `${academy.yearsExp}+`, k: "a_years", ios: "calendar", md: "calendar_month" },
-              { n: academy.partnerUniversities, k: "a_unis", ios: "graduationcap", md: "school" },
-            ]}
-          />
+        <Animated.View entering={enter(1)} style={{ marginTop: GAP }}>
+          <WeekCard />
         </Animated.View>
 
-        {/* Quick actions */}
-        <Animated.View entering={enter(2)} style={{ flexDirection: "row", gap: space.sm, marginHorizontal: space.xl, marginTop: space.md }}>
-          {quick.map((q, i) => (
-            <Tap
-              key={q.key}
-              onPress={q.run}
-              style={[
-                { flex: 1, alignItems: "center", gap: 8, paddingVertical: space.lg, borderRadius: radius.lg, backgroundColor: i === 0 ? c.seal : c.card },
-                i === 0 ? shadow(c.seal, 10, 22, 0.3) : shadow("#000", 6, 16, 0.05),
-              ]}
-            >
-              <Icon ios={q.ios} md={q.md} size={24} color={i === 0 ? c.onSeal : c.seal} />
-              <Txt v="caption" color={i === 0 ? c.onSeal : c.inkSoft}>
-                {t(q.key)}
-              </Txt>
-            </Tap>
-          ))}
-        </Animated.View>
-
-        {/* Pick up where you left off */}
-        <Animated.View entering={enter(3)} style={{ marginTop: space.xl }}>
-          <ContinueCard />
-        </Animated.View>
-
-        {/* Programmes */}
-        <Animated.View entering={enter(3)} style={{ marginTop: space.xxl }}>
-          <SectionHead title={t("a_programs_home")} action={t("a_see_all")} onAction={() => router.navigate("/courses")} />
-          <ProgramCards />
-        </Animated.View>
-
-        <Animated.View entering={enter(4)} style={{ marginTop: space.lg }}>
-          <ScholarshipBanner />
-        </Animated.View>
-
-        {/* Level: the quiz result, or an invitation to take it */}
-        <Animated.View entering={enter(5)} style={{ marginTop: space.xl }}>
-          {recommended ? (
-            <>
-              <SectionHead title={t("a_for_you")} action={t("a_retake")} onAction={() => router.push("/quiz")} />
-              <View style={{ paddingHorizontal: space.xl }}>
-                <CourseRow course={recommended} />
-              </View>
-            </>
-          ) : (
-            <LevelTestCard />
-          )}
-        </Animated.View>
-
-        <Animated.View entering={enter(6)} style={{ marginTop: space.xxl }}>
+        <Animated.View entering={enter(2)} style={{ marginTop: space.xxl }}>
+          <SectionHead edge={16} title={t("a_daily")} action={t("h_daily_tap")} />
           <DailyHanzi />
         </Animated.View>
 
-        {/* Courses carousel */}
-        <Animated.View entering={enter(7)} style={{ marginTop: space.xxl }}>
-          <SectionHead title={t("a_courses")} action={t("a_see_all")} onAction={() => router.navigate("/courses")} />
-          <FlatList
-            horizontal
-            data={courses}
-            keyExtractor={(x) => x.id}
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={cardW + space.md}
-            decelerationRate="fast"
-            contentContainerStyle={{ paddingHorizontal: space.xl, gap: space.md, paddingBottom: space.xl }}
-            renderItem={({ item }) => <CourseCardTall course={item} width={cardW} />}
-          />
+        <Animated.View entering={enter(3)} style={{ marginTop: GAP }}>
+          <EnrollCard />
         </Animated.View>
 
-        <Animated.View entering={enter(8)} style={{ marginTop: space.md }}>
-          <SectionHead title={t("a_why")} />
+        <Animated.View entering={enter(4)} style={{ marginTop: space.xxl }}>
+          <SectionHead edge={16} title={t("h_courses")} action={t("a_see_all")} onAction={() => router.navigate("/courses")} />
+          <LevelCarousel />
+        </Animated.View>
+
+        <Animated.View entering={enter(5)} style={{ marginTop: GAP }} onLayout={(e) => setStatsY(e.nativeEvent.layout.y)}>
+          <StatsRow go={statsSeen} />
+        </Animated.View>
+
+        <Animated.View entering={enter(6)} style={{ marginTop: GAP }}>
+          <QuickRow />
+        </Animated.View>
+
+        {/* No level yet: invite to the placement quiz (the HSK cards above cover the rest). */}
+        {recommended ? null : (
+          <Animated.View entering={enter(7)} style={{ marginTop: space.xxl }}>
+            <LevelTestCard />
+          </Animated.View>
+        )}
+
+        <Animated.View entering={enter(8)} style={{ marginTop: space.xxl }}>
+          <SectionHead edge={16} title={t("a_programs_home")} />
+          <ProgramCards />
+        </Animated.View>
+
+        <Animated.View entering={enter(9)} style={{ marginTop: space.md }}>
+          <ScholarshipBanner />
+        </Animated.View>
+
+        <Animated.View entering={enter(10)} style={{ marginTop: space.xxl }}>
+          <SectionHead edge={16} title={t("a_why")} />
           <WhyKhanz />
         </Animated.View>
 
         {/* Teachers */}
-        <Animated.View entering={enter(9)} style={{ marginTop: space.xl }}>
-          <SectionHead title={t("a_teachers")} />
+        <Animated.View entering={enter(11)} style={{ marginTop: space.xl }}>
+          <SectionHead edge={16} title={t("a_teachers")} />
           <FlatList
             horizontal
             data={team.filter((m) => m.photo)}
             keyExtractor={(m) => m.id}
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: space.xl, gap: space.lg, paddingBottom: space.lg }}
+            contentContainerStyle={{ paddingHorizontal: 16, gap: space.lg, paddingBottom: space.lg }}
             renderItem={({ item: m }) => (
               <View style={{ width: 92, alignItems: "center", gap: 8 }}>
                 <View style={{ padding: 3, borderRadius: 50, borderWidth: 2, borderColor: c.seal }}>
@@ -174,9 +138,9 @@ export default function Home() {
         </Animated.View>
 
         {/* News */}
-        <Animated.View entering={enter(10)} style={{ marginTop: space.lg }}>
-          <SectionHead title={t("a_news")} action={t("a_see_all")} onAction={() => router.navigate("/news")} />
-          <View style={{ paddingHorizontal: space.xl, gap: space.md }}>
+        <Animated.View entering={enter(12)} style={{ marginTop: space.lg }}>
+          <SectionHead edge={16} title={t("a_news")} action={t("a_see_all")} onAction={() => router.navigate("/news")} />
+          <View style={{ paddingHorizontal: 16, gap: space.md }}>
             {news.slice(0, 3).map((n) => (
               <NewsRow key={n.id} item={n} />
             ))}
@@ -190,33 +154,26 @@ export default function Home() {
         ) : null}
       </Animated.ScrollView>
 
-      {/* Top bar: glass appears once content slides under it */}
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 60 }} pointerEvents="box-none">
+      {/* Top bar: logo, streak and bell; glass appears once content slides under it */}
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 62 }} pointerEvents="box-none">
         <Animated.View style={[{ position: "absolute", inset: 0 }, barStyle]}>
           <BlurView tint={c.blurTint} intensity={80} style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: c.line, backgroundColor: Platform.OS === "web" ? `${c.bg}E6` : undefined }} />
         </Animated.View>
-        <View style={{ position: "absolute", left: space.xl, right: space.xl, bottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <View style={[{ width: 38, height: 38, borderRadius: 11, backgroundColor: c.seal, alignItems: "center", justifyContent: "center" }, shadow(c.seal, 6, 14, 0.3)]}>
-              <Txt style={{ color: "#fff", fontWeight: "900", fontSize: 22, lineHeight: 27 }}>汉</Txt>
+        <View style={{ position: "absolute", left: 16, right: 16, bottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessibilityRole="header" accessibilityLabel="KHANZ Academy">
+            <View style={[{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.seal, alignItems: "center", justifyContent: "center" }, shadow(c.seal, 6, 14, 0.3)]}>
+              <Txt style={{ color: "#fff", fontWeight: "900", fontSize: 23, lineHeight: 28, fontFamily: hanziSerif }}>汉</Txt>
             </View>
             <View>
               <Txt style={{ fontSize: 19, lineHeight: 20, fontWeight: "900", letterSpacing: 0.5 }}>KHANZ</Txt>
-              <Txt style={{ fontSize: 9, lineHeight: 11, fontWeight: "700", letterSpacing: 3.2 }} color={c.inkSoft}>
+              <Txt style={{ fontSize: 9, lineHeight: 11, fontWeight: "700", letterSpacing: 3.2 }} color={c.muted}>
                 {t("a_brand_sub")}
               </Txt>
             </View>
           </View>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {phone ? (
-              <RoundButton onPress={() => Linking.openURL(`tel:${phone}`)}>
-                <Icon ios="phone" md="call" size={17} />
-              </RoundButton>
-            ) : null}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <StreakPill />
             <Bell />
-            <RoundButton onPress={() => router.navigate("/profile")}>
-              <Icon ios="person" md="person" size={18} />
-            </RoundButton>
           </View>
         </View>
       </View>

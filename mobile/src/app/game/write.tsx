@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { ActivityIndicator, ScrollView, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
@@ -26,8 +26,19 @@ export default function WritePractice() {
   const game = useGame();
 
   // Open on the first character without stars.
-  const [index, setIndex] = useState(() => Math.max(0, WRITE_CHARS.findIndex((w) => !(game.stars[sid(w.ch)] > 0))));
-  const item = WRITE_CHARS[index];
+  // Opened from «Өдрийн ханз»: that word's characters come first.
+  const params = useLocalSearchParams<{ chars?: string; pinyin?: string; meaning?: string }>();
+  const [list] = useState(() => {
+    const extra = [...(params.chars ?? "")]
+      .filter((ch, i, all) => all.indexOf(ch) === i && !WRITE_CHARS.some((w) => w.ch === ch))
+      .map((ch) => ({ ch, pinyin: params.pinyin ?? "", mn: params.meaning ?? "", en: params.meaning ?? "" }));
+    return [...extra, ...WRITE_CHARS];
+  });
+  const [index, setIndex] = useState(() => {
+    const first = params.chars ? list.findIndex((w) => w.ch === [...params.chars!][0]) : -1;
+    return first >= 0 ? first : Math.max(0, list.findIndex((w) => !(game.stars[sid(w.ch)] > 0)));
+  });
+  const item = list[index];
   const [data, setData] = useState<CharData | null>(null);
   const [failed, setFailed] = useState(false);
   const [mode, setMode] = useState<CanvasMode>("watch");
@@ -46,11 +57,11 @@ export default function WritePractice() {
       (d) => alive && setData(d),
       () => alive && setFailed(true),
     );
-    prefetch(WRITE_CHARS.slice(index + 1, index + 4).map((w) => w.ch));
+    prefetch(list.slice(index + 1, index + 4).map((w) => w.ch));
     return () => {
       alive = false;
     };
-  }, [item.ch, index]);
+  }, [item.ch, index, list]);
 
   const go = (i: number) => {
     haptic.tap();
@@ -95,13 +106,13 @@ export default function WritePractice() {
           <Txt v="h3">{t("w_title")}</Txt>
         </View>
         <Txt v="caption" muted>
-          {index + 1}/{WRITE_CHARS.length}
+          {index + 1}/{list.length}
         </Txt>
       </GameTopBar>
 
       {/* Character picker */}
       <ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl, gap: 8, paddingVertical: space.sm }} style={{ flexGrow: 0 }}>
-        {WRITE_CHARS.map((w, i) => {
+        {list.map((w, i) => {
           const on = i === index;
           const st = game.stars[sid(w.ch)] ?? 0;
           return (
@@ -187,7 +198,7 @@ export default function WritePractice() {
                 setPlay(play + 1);
               }}
             />
-            {index + 1 < WRITE_CHARS.length ? <Button title={t("w_next")} style={{ flex: 1.4 }} onPress={() => go(index + 1)} /> : null}
+            {index + 1 < list.length ? <Button title={t("w_next")} style={{ flex: 1.4 }} onPress={() => go(index + 1)} /> : null}
           </View>
         </Animated.View>
       ) : (

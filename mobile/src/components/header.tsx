@@ -8,10 +8,10 @@ import { useInbox } from "@/lib/inbox";
 import { shadow, space, useTheme } from "@/theme";
 import { Icon, Tap, Txt } from "./ui";
 
-export function RoundButton({ onPress, children }: { onPress: () => void; children: ReactNode }) {
+export function RoundButton({ onPress, children, label }: { onPress: () => void; children: ReactNode; label?: string }) {
   const c = useTheme();
   return (
-    <Tap onPress={onPress} style={[{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, alignItems: "center", justifyContent: "center" }, shadow("#000", 4, 12, 0.08)]}>
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.card, alignItems: "center", justifyContent: "center" }, shadow("#000", 4, 12, 0.08)]}>
       {children}
     </Tap>
   );
@@ -20,9 +20,10 @@ export function RoundButton({ onPress, children }: { onPress: () => void; childr
 /** Bell with the unread count; the badge pops in when something new arrives. */
 export function Bell() {
   const c = useTheme();
+  const { t } = useI18n();
   const { unread } = useInbox();
   return (
-    <RoundButton onPress={() => router.push("/notifications")}>
+    <RoundButton onPress={() => router.push("/notifications")} label={t("a_inbox")}>
       <Icon ios={unread ? "bell.badge.fill" : "bell"} md="notifications" size={17} color={unread ? c.seal : c.ink} />
       {unread ? (
         <Animated.View

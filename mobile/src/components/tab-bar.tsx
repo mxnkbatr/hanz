@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCards } from "@/lib/cards";
 import { useI18n } from "@/lib/i18n";
 import { useInbox } from "@/lib/inbox";
-import { radius, shadow, useTheme } from "@/theme";
+import { night, shadow, useTheme } from "@/theme";
 import { haptic, Icon, Txt } from "./ui";
 
 type IconProps = ComponentProps<typeof Icon>;
@@ -17,17 +17,18 @@ type IconProps = ComponentProps<typeof Icon>;
 const ROUTES = ["/", "/courses", "/play", "/news", "/profile"] as const;
 const CENTER = 2;
 const BAR_H = 66;
+const BAR_R = 26;
+const OFF = "#8E8881";
 
 function routeIndex(path: string) {
   const i = ROUTES.findIndex((r) => r !== "/" && path.startsWith(r));
   return i === -1 ? 0 : i;
 }
 
-function Badge({ text, color }: { text: string; color: string }) {
-  const c = useTheme();
+function Badge({ text, color, ink = "#fff" }: { text: string; color: string; ink?: string }) {
   return (
-    <View style={{ position: "absolute", top: -4, right: -10, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: color, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: c.card }}>
-      <Txt style={{ color: "#fff", fontSize: 10, lineHeight: 12, fontWeight: "900" }}>{text}</Txt>
+    <View style={{ position: "absolute", top: -6, right: -10, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: color, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: night.bg }}>
+      <Txt style={{ color: ink, fontSize: 10, lineHeight: 12, fontWeight: "900" }}>{text}</Txt>
     </View>
   );
 }
@@ -35,18 +36,19 @@ function Badge({ text, color }: { text: string; color: string }) {
 /** A side tab: icon pops when chosen; label turns seal-red. */
 function TabButton({ isFocused, label, ios, md, badge, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; ios: IconProps["ios"]; md: IconProps["md"]; badge?: string }) {
   const c = useTheme();
+  const on = "#fff";
   const pop = useSharedValue(1);
   useEffect(() => {
     if (isFocused) pop.set(withSequence(withTiming(1.22, { duration: 110 }), withSpring(1, { damping: 7, stiffness: 260 })));
   }, [isFocused, pop]);
   const icon = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   return (
-    <Pressable {...props} onPressIn={() => haptic.tap()} style={{ flex: 1, height: BAR_H, alignItems: "center", justifyContent: "center", gap: 3 }}>
+    <Pressable {...props} onPressIn={() => haptic.tap()} accessibilityRole="tab" accessibilityLabel={label} style={{ flex: 1, height: BAR_H, alignItems: "center", justifyContent: "center", gap: 3 }}>
       <Animated.View style={icon}>
-        <Icon ios={ios} md={md} size={22} color={isFocused ? c.seal : c.muted} weight={isFocused ? "semibold" : "regular"} />
+        <Icon ios={ios} md={md} size={22} color={isFocused ? on : OFF} weight={isFocused ? "semibold" : "regular"} />
         {badge ? <Badge text={badge} color={c.seal} /> : null}
       </Animated.View>
-      <Txt v="caption" color={isFocused ? c.seal : c.muted} style={{ fontSize: 10.5, lineHeight: 13, fontWeight: isFocused ? "800" : "600" }} numberOfLines={1}>
+      <Txt v="caption" color={isFocused ? on : OFF} style={{ fontSize: 10.5, lineHeight: 13, fontWeight: isFocused ? "800" : "600" }} numberOfLines={1}>
         {label}
       </Txt>
     </Pressable>
@@ -60,20 +62,25 @@ function CenterButton({ isFocused, label, badge, ref: _ref, ...props }: TabTrigg
   useEffect(() => {
     s.set(withSpring(isFocused ? 1.08 : 1, { damping: 9, stiffness: 220 }));
   }, [isFocused, s]);
-  const anim = useAnimatedStyle(() => ({ transform: [{ translateY: -20 }, { scale: s.value }, { rotate: `${(s.value - 1) * -60}deg` }] }));
+  const anim = useAnimatedStyle(() => ({ transform: [{ translateY: -34 }, { scale: s.value }, { rotate: `${(s.value - 1) * -60}deg` }] }));
   return (
-    <Pressable {...props} onPressIn={() => haptic.soft()} style={{ flex: 1, height: BAR_H, alignItems: "center", justifyContent: "flex-end", paddingBottom: 8 }}>
+    <Pressable {...props} onPressIn={() => haptic.soft()} accessibilityRole="tab" accessibilityLabel={label} style={{ flex: 1, height: BAR_H, alignItems: "center", justifyContent: "flex-end", paddingBottom: 9 }}>
       <Animated.View
         style={[
-          { position: "absolute", top: 0, width: 62, height: 62, borderRadius: 20, backgroundColor: c.seal, alignItems: "center", justifyContent: "center", borderWidth: 4, borderColor: c.bg },
-          shadow(c.seal, 10, 22, 0.45),
+          { position: "absolute", top: 8, width: 76, height: 76, borderRadius: 26, backgroundColor: c.bg, alignItems: "center", justifyContent: "center" },
           anim,
         ]}
       >
-        <Icon ios="gamecontroller.fill" md="sports_esports" size={26} color="#fff" />
-        {badge ? <Badge text={badge} color="#0EA5A4" /> : null}
+        <View style={[{ width: 64, height: 64, borderRadius: 21, backgroundColor: night.red, alignItems: "center", justifyContent: "center" }, shadow(night.red, 12, 26, 0.6)]}>
+          <Icon ios="gamecontroller.fill" md="sports_esports" size={28} color="#fff" />
+        </View>
+        {badge ? (
+          <View style={{ position: "absolute", top: 0, right: 0 }}>
+            <Badge text={badge} color="#F59E0B" ink="#141414" />
+          </View>
+        ) : null}
       </Animated.View>
-      <Txt v="caption" color={isFocused ? c.seal : c.muted} style={{ fontSize: 10.5, lineHeight: 13, fontWeight: "800" }}>
+      <Txt v="caption" color={isFocused ? "#fff" : OFF} style={{ fontSize: 10.5, lineHeight: 13, fontWeight: "800" }}>
         {label}
       </Txt>
     </Pressable>
@@ -95,21 +102,22 @@ function GlassTabList({ children, style: _style, ...props }: TabListProps) {
   const o = useSharedValue(1);
   useEffect(() => {
     if (!slot) return;
-    x.set(withSpring(index * slot + 6, { damping: 18, stiffness: 190, mass: 0.8 }));
+    x.set(withSpring(index * slot + slot / 2 - 9, { damping: 18, stiffness: 190, mass: 0.8 }));
     o.set(withTiming(index === CENTER ? 0 : 1, { duration: 150 }));
   }, [index, slot, x, o]);
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], opacity: o.value }));
 
   return (
-    <View {...props} pointerEvents="box-none" style={{ position: "absolute", left: 14, right: 14, bottom: Math.max(insets.bottom, 10) }}>
+    <View {...props} pointerEvents="box-none" style={{ position: "absolute", left: 14, right: 14, bottom: Math.max(insets.bottom, 16) }}>
       <View
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
-        style={[{ height: BAR_H, borderRadius: radius.xl + 6, borderWidth: 0.5, borderColor: c.line }, shadow("#000", 12, 30, 0.16)]}
+        style={[{ height: BAR_H, borderRadius: BAR_R, borderWidth: 1, borderColor: c.bg === night.bg ? night.line : "rgba(255,255,255,0.06)" }, shadow("#000", 14, 32, 0.28)]}
       >
-        <View style={{ position: "absolute", inset: 0, borderRadius: radius.xl + 6, overflow: "hidden" }}>
-          <BlurView tint={c.blurTint} intensity={90} style={{ flex: 1, backgroundColor: Platform.OS === "android" || Platform.OS === "web" ? `${c.card}F0` : `${c.card}99` }} />
+        <View style={{ position: "absolute", inset: 0, borderRadius: BAR_R, overflow: "hidden" }}>
+          {Platform.OS === "ios" ? <BlurView tint="dark" intensity={60} style={{ position: "absolute", inset: 0 }} /> : null}
+          <View style={{ position: "absolute", inset: 0, backgroundColor: Platform.OS === "ios" ? "rgba(20,20,20,0.72)" : "rgba(20,20,20,0.95)" }} />
         </View>
-        {slot ? <Animated.View style={[{ position: "absolute", top: 8, left: 0, width: slot - 12, height: BAR_H - 16, borderRadius: 22, backgroundColor: c.sealSoft }, pill]} /> : null}
+        {slot ? <Animated.View style={[{ position: "absolute", top: 0, left: 0, width: 18, height: 3, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: night.red }, pill]} /> : null}
         <View style={{ flexDirection: "row" }}>{children}</View>
       </View>
     </View>

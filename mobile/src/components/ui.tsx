@@ -194,12 +194,16 @@ export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
 
 /* ------------------------------------------------------------------ Section header */
 
-export function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+export function SectionHead({ title, action, onAction, edge = space.xl }: { title: string; action?: string; onAction?: () => void; edge?: number }) {
   const c = useTheme();
   return (
-    <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: space.xl, marginBottom: space.md }}>
+    <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: edge, marginBottom: space.md }}>
       <Txt v="h2">{title}</Txt>
-      {action ? (
+      {action && !onAction ? (
+        <Txt v="small" muted style={{ fontWeight: "700", paddingVertical: 4 }}>
+          {action}
+        </Txt>
+      ) : action ? (
         <Tap onPress={onAction} style={{ flexDirection: "row", alignItems: "center", gap: 2, paddingVertical: 4 }}>
           <Txt v="small" color={c.seal} style={{ fontWeight: "700" }}>
             {action}

@@ -2,18 +2,18 @@ import { Platform, useColorScheme } from "react-native";
 
 /** Ink & seal: warm paper, near-black ink, the academy's red seal. */
 const light = {
-  bg: "#F6F4EF",
+  bg: "#F4F0E9",
   card: "#FFFFFF",
-  cardAlt: "#EFECE5",
-  ink: "#121110",
-  inkSoft: "#4A4743",
-  muted: "#8C8781",
-  line: "rgba(18,17,16,0.08)",
-  seal: "#E3262B",
+  cardAlt: "#EFEAE1",
+  ink: "#141414",
+  inkSoft: "#47423D",
+  muted: "#6B6560",
+  line: "rgba(20,20,20,0.08)",
+  seal: "#E5262B",
   sealDeep: "#B91D22",
   sealSoft: "#FDEAEA",
   onSeal: "#FFFFFF",
-  gold: "#C8A15A",
+  gold: "#F59E0B",
   success: "#1F9D55",
   overlay: "rgba(12,11,10,0.55)",
   skeleton: "#E7E3DB",
@@ -21,18 +21,18 @@ const light = {
 };
 
 const dark: typeof light = {
-  bg: "#0C0B0B",
-  card: "#181716",
-  cardAlt: "#211F1E",
-  ink: "#F5F2EC",
-  inkSoft: "#C9C4BC",
-  muted: "#8D8881",
-  line: "rgba(255,255,255,0.08)",
-  seal: "#FF4148",
-  sealDeep: "#E3262B",
-  sealSoft: "rgba(255,65,72,0.14)",
+  bg: "#0D0D0F",
+  card: "#1C1C1F",
+  cardAlt: "#26262A",
+  ink: "#F4F0E9",
+  inkSoft: "#CFC9C1",
+  muted: "#A39D96",
+  line: "#2E2E33",
+  seal: "#E5262B",
+  sealDeep: "#B91D22",
+  sealSoft: "rgba(229,38,43,0.16)",
   onSeal: "#FFFFFF",
-  gold: "#D9B46E",
+  gold: "#F59E0B",
   success: "#3DD68C",
   overlay: "rgba(0,0,0,0.6)",
   skeleton: "#242220",
@@ -40,6 +40,12 @@ const dark: typeof light = {
 };
 
 export type Palette = typeof light;
+
+/** Near-black brand surfaces used in both themes: the home hero, the tab bar. */
+export const night = { bg: "#141414", raised: "#1C1C1F", line: "#2E2E33", ink: "#F4F0E9", muted: "#A39D96", red: "#E5262B", redHi: "#FF5A5F" } as const;
+
+/** Serif face for big hanzi (Songti on Apple, Noto Serif SC where installed). */
+export const hanziSerif = Platform.select({ ios: "Songti SC", android: "serif", default: "'Noto Serif SC', 'Songti SC', serif" });
 
 export function useTheme(): Palette {
   return useColorScheme() === "dark" ? dark : light;

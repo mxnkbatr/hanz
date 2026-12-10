@@ -13,6 +13,11 @@ export function wordFor(d = new Date()) {
   return WORDS[dayNumber(d) % WORDS.length];
 }
 
+/** The word's place in the list, shown as «№248». */
+export function wordNumber(d = new Date()) {
+  return (dayNumber(d) % WORDS.length) + 1;
+}
+
 export function meaningOf(word: (typeof WORDS)[number], lang: "mn" | "en") {
   return word.options[word.correct]?.[lang] ?? "";
 }

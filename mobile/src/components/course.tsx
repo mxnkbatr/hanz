@@ -112,7 +112,7 @@ export function CourseCardTall({ course, width }: { course: CourseLive; width: n
 }
 
 /** Plan lengths as one label: m1 + m6 → "1–6 сар". */
-function durationLabel(c: CourseLive, t: (k: string) => string) {
+export function durationLabel(c: CourseLive, t: (k: string) => string) {
   const months = coursePlans(c)
     .plans.map((p) => Number(p.id.replace(/\D/g, "")))
     .filter((n) => n > 0)
