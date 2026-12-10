@@ -88,6 +88,22 @@ jobs:
         run: |
           NODE_PATH="$(command -v node)"
           printf 'export NODE_BINARY=%q\nexport PATH=%q:"$PATH"\n' "$NODE_PATH" "$(dirname "$NODE_PATH")" > ios/.xcode.env.local
+          node -e '
+            const fs = require("fs");
+            const p = "node_modules/expo-widgets/scripts/build-layout-registry.mjs";
+            let s = fs.readFileSync(p, "utf8");
+            const t = "delete globalThis.__expoWidgetsLayoutRegistry;";
+            const shim = "const __m={};globalThis.__d=(f,id,d)=>{__m[id]={f,d,exports:{},l:false}};globalThis.__r=(id)=>{const m=__m[id];if(!m.l){m.l=true;m.f(globalThis,globalThis.__r,()=>{},()=>{},m,m.exports,m.d);}return m.exports;};" + t;
+            if (s.includes(t) && !s.includes("globalThis.__d=")) fs.writeFileSync(p, s.replace(t, shim));
+          '
+
+
+
+
+
+
+
+
           set -o pipefail
           if ! xcodebuild archive \
             -workspace "$WS" -scheme "$SCHEME" -configuration Release \
