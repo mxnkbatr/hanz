@@ -73,6 +73,7 @@ function Nav() {
         <Stack.Screen name="game/match" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
         <Stack.Screen name="game/cards" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
         <Stack.Screen name="game/write" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
+        <Stack.Screen name="game/tones" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
         <Stack.Screen
           name="enroll"
           options={{

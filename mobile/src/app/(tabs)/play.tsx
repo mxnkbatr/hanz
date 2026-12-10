@@ -224,6 +224,7 @@ export default function Play() {
             badge={cards.dueCount ? t("c_due").replace("{n}", String(cards.dueCount)) : undefined}
             onPress={() => router.push("/game/cards")}
           />
+          <ModeCard title={t("t_title")} sub={t("t_sub")} ios="waveform" md="graphic_eq" color="#E3262B" delay={30} badge="NEW" onPress={() => router.push("/game/tones")} />
           <ModeCard
             title={t("w_title")}
             sub={t("w_sub")}

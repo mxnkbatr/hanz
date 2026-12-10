@@ -64,6 +64,13 @@
             }
           ]
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Ханз Академи таны хятад үгийн дуудлага, тонг шалгахад микрофон ашиглана. Allows Hanz Academy to check the tones of your Chinese pronunciation.",
+          "recordAudioAndroid": true
+        }
       ]
     ],
     "experiments": {
