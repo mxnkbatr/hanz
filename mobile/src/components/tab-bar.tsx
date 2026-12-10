@@ -2,7 +2,7 @@ import { BlurView } from "expo-blur";
 import { usePathname } from "expo-router";
 import { TabList, Tabs, TabSlot, TabTrigger, type TabListProps, type TabTriggerSlotProps } from "expo-router/ui";
 import { useEffect, useState, type ComponentProps } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, Pressable, useColorScheme, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -20,14 +20,24 @@ const BAR_H = 66;
 const BAR_R = 26;
 const OFF = "#8E8881";
 
+/** The bar's own colours: white glass on paper, a dark capsule at night. */
+function useBar() {
+  const c = useTheme();
+  const dark = useColorScheme() === "dark";
+  return dark
+    ? { dark, fill: "rgba(20,20,20,0.95)", glass: "rgba(20,20,20,0.72)", on: "#fff", line: night.line, ring: c.bg }
+    : { dark, fill: "rgba(255,255,255,0.97)", glass: "rgba(255,255,255,0.78)", on: c.ink, line: c.line, ring: c.bg };
+}
+
 function routeIndex(path: string) {
   const i = ROUTES.findIndex((r) => r !== "/" && path.startsWith(r));
   return i === -1 ? 0 : i;
 }
 
 function Badge({ text, color, ink = "#fff" }: { text: string; color: string; ink?: string }) {
+  const bar = useBar();
   return (
-    <View style={{ position: "absolute", top: -6, right: -10, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: color, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: night.bg }}>
+    <View style={{ position: "absolute", top: -6, right: -10, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: color, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: bar.dark ? night.bg : "#fff" }}>
       <Txt style={{ color: ink, fontSize: 10, lineHeight: 12, fontWeight: "900" }}>{text}</Txt>
     </View>
   );
@@ -36,7 +46,7 @@ function Badge({ text, color, ink = "#fff" }: { text: string; color: string; ink
 /** A side tab: icon pops when chosen; label turns seal-red. */
 function TabButton({ isFocused, label, ios, md, badge, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; ios: IconProps["ios"]; md: IconProps["md"]; badge?: string }) {
   const c = useTheme();
-  const on = "#fff";
+  const on = useBar().on;
   const pop = useSharedValue(1);
   useEffect(() => {
     if (isFocused) pop.set(withSequence(withTiming(1.22, { duration: 110 }), withSpring(1, { damping: 7, stiffness: 260 })));
@@ -58,6 +68,7 @@ function TabButton({ isFocused, label, ios, md, badge, ref: _ref, ...props }: Ta
 /** The middle tab: a raised seal that lifts out of the bar. */
 function CenterButton({ isFocused, label, badge, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; badge?: string }) {
   const c = useTheme();
+  const bar = useBar();
   const s = useSharedValue(1);
   useEffect(() => {
     s.set(withSpring(isFocused ? 1.08 : 1, { damping: 9, stiffness: 220 }));
@@ -80,7 +91,7 @@ function CenterButton({ isFocused, label, badge, ref: _ref, ...props }: TabTrigg
           </View>
         ) : null}
       </Animated.View>
-      <Txt v="caption" color={isFocused ? "#fff" : OFF} style={{ fontSize: 10.5, lineHeight: 13, fontWeight: "800" }}>
+      <Txt v="caption" color={isFocused ? bar.on : OFF} style={{ fontSize: 10.5, lineHeight: 13, fontWeight: "800" }}>
         {label}
       </Txt>
     </Pressable>
@@ -92,7 +103,7 @@ function CenterButton({ isFocused, label, badge, ref: _ref, ...props }: TabTrigg
  * are passed through untouched; the sliding seal pill is drawn behind them.
  */
 function GlassTabList({ children, style: _style, ...props }: TabListProps) {
-  const c = useTheme();
+  const bar = useBar();
   const insets = useSafeAreaInsets();
   const path = usePathname();
   const index = routeIndex(path);
@@ -111,11 +122,11 @@ function GlassTabList({ children, style: _style, ...props }: TabListProps) {
     <View {...props} pointerEvents="box-none" style={{ position: "absolute", left: 14, right: 14, bottom: Math.max(insets.bottom, 16) }}>
       <View
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
-        style={[{ height: BAR_H, borderRadius: BAR_R, borderWidth: 1, borderColor: c.bg === night.bg ? night.line : "rgba(255,255,255,0.06)" }, shadow("#000", 14, 32, 0.28)]}
+        style={[{ height: BAR_H, borderRadius: BAR_R, borderWidth: 1, borderColor: bar.line }, shadow("#000", 14, 32, bar.dark ? 0.28 : 0.12)]}
       >
         <View style={{ position: "absolute", inset: 0, borderRadius: BAR_R, overflow: "hidden" }}>
-          {Platform.OS === "ios" ? <BlurView tint="dark" intensity={60} style={{ position: "absolute", inset: 0 }} /> : null}
-          <View style={{ position: "absolute", inset: 0, backgroundColor: Platform.OS === "ios" ? "rgba(20,20,20,0.72)" : "rgba(20,20,20,0.95)" }} />
+          {Platform.OS === "ios" ? <BlurView tint={bar.dark ? "dark" : "light"} intensity={60} style={{ position: "absolute", inset: 0 }} /> : null}
+          <View style={{ position: "absolute", inset: 0, backgroundColor: Platform.OS === "ios" ? bar.glass : bar.fill }} />
         </View>
         {slot ? <Animated.View style={[{ position: "absolute", top: 0, left: 0, width: 18, height: 3, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: night.red }, pill]} /> : null}
         <View style={{ flexDirection: "row" }}>{children}</View>

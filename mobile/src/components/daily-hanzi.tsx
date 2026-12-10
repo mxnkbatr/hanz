@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Speech from "expo-speech";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, useColorScheme, View } from "react-native";
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from "react-native-reanimated";
 import Svg, { Line } from "react-native-svg";
 
@@ -40,6 +40,7 @@ function PracticeBox({ ch, size }: { ch: string; size: number }) {
  */
 export function DailyHanzi() {
   const c = useTheme();
+  const dark = useColorScheme() === "dark";
   const { t, lang } = useI18n();
   const game = useGame();
   const [word] = useState(() => wordFor());
@@ -125,17 +126,17 @@ export function DailyHanzi() {
         </Animated.View>
 
         {/* Back: pinyin, meaning, sound */}
-        <Animated.View style={[face, { backgroundColor: night.bg, borderWidth: 1, borderColor: night.line, justifyContent: "space-between" }, rear]} pointerEvents={back ? "auto" : "none"}>
+        <Animated.View style={[face, { backgroundColor: dark ? night.bg : c.card, borderWidth: 1, borderColor: dark ? night.line : c.line, justifyContent: "space-between" }, rear]} pointerEvents={back ? "auto" : "none"}>
           <Pressable onPress={turn} accessibilityRole="button" accessibilityLabel={t("a_daily_q")} style={{ position: "absolute", inset: 0 }} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }} pointerEvents="none">
-            <Txt style={{ fontSize: chars.length > 2 ? 50 : 64, lineHeight: chars.length > 2 ? 62 : 78, fontWeight: "900", fontFamily: hanziSerif }} color="#fff">
+            <Txt style={{ fontSize: chars.length > 2 ? 50 : 64, lineHeight: chars.length > 2 ? 62 : 78, fontWeight: "900", fontFamily: hanziSerif }} color={dark ? "#fff" : c.ink}>
               {word.hanzi}
             </Txt>
             <View style={{ flex: 1, gap: 4 }}>
-              <Txt color={night.redHi} style={{ fontSize: 24, lineHeight: 30, fontWeight: "800" }}>
+              <Txt color={dark ? night.redHi : c.seal} style={{ fontSize: 24, lineHeight: 30, fontWeight: "800" }}>
                 {word.pinyin}
               </Txt>
-              <Txt v="body" color={night.ink} numberOfLines={3}>
+              <Txt v="body" color={dark ? night.ink : c.inkSoft} numberOfLines={3}>
                 {meaning}
               </Txt>
             </View>

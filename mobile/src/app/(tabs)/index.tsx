@@ -1,30 +1,28 @@
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
-import { useState } from "react";
-import { FlatList, Platform, RefreshControl, useWindowDimensions, View } from "react-native";
+import { FlatList, Linking, Platform, RefreshControl, useWindowDimensions, View } from "react-native";
 import Animated, {
   Extrapolation,
   FadeInDown,
   interpolate,
-  runOnJS,
-  useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CourseCardTall } from "@/components/course";
 import { DailyHanzi } from "@/components/daily-hanzi";
 import { Bell } from "@/components/header";
-import { LevelTestCard, ProgramCards, ScholarshipBanner, WhyKhanz } from "@/components/home";
-import { EnrollCard, GAP, HeroToday, LevelCarousel, QuickRow, StatsRow, StreakPill, WeekCard } from "@/components/home-today";
+import { LevelTestCard, ProgramCards, ScholarshipBanner, StatsCard, WhyKhanz } from "@/components/home";
+import { GAP, HeroToday, StreakPill, WeekCard } from "@/components/home-today";
 import { NewsRow } from "@/components/news";
-import { Img, SectionHead, Txt } from "@/components/ui";
+import { Icon, Img, SectionHead, Tap, Txt } from "@/components/ui";
 import { useContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { loc } from "@/shared";
-import { hanziSerif, shadow, space, useTheme } from "@/theme";
+import { hanziSerif, radius, shadow, space, useTheme } from "@/theme";
 
 /** Cards rise in one after another, 60 ms apart. */
 const enter = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(140);
@@ -33,8 +31,9 @@ export default function Home() {
   const c = useTheme();
   const { t, lang } = useI18n();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
-  const { courses, news, team, refresh, refreshing, offline } = useContent();
+  const { width } = useWindowDimensions();
+  const cardW = Math.min(width * 0.72, 320);
+  const { courses, news, team, academy, refresh, refreshing, offline } = useContent();
   const { level } = usePrefs();
   const recommended = level ? courses.find((x) => x.id === `hsk${level}`) : undefined;
 
@@ -44,16 +43,18 @@ export default function Home() {
   });
   const barStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [20, 80], [0, 1], Extrapolation.CLAMP) }));
 
-  // Stats count up once their row scrolls into view.
-  const [statsY, setStatsY] = useState(0);
-  const [statsSeen, setStatsSeen] = useState(false);
-  useAnimatedReaction(
-    () => statsY > 0 && y.value + height > statsY + 60,
-    (now, before) => {
-      if (now && !before) runOnJS(setStatsSeen)(true);
+  const phone = academy.phoneRaw?.[0];
+  const quick = [
+    { key: "a_quick_enroll", ios: "square.and.pencil", md: "edit_square", run: () => router.push("/enroll") },
+    { key: "a_quick_call", ios: "phone", md: "call", run: () => phone && Linking.openURL(`tel:${phone}`) },
+    { key: "a_quick_chat", ios: "ellipsis.message", md: "sms", run: () => Linking.openURL(academy.messenger) },
+    {
+      key: "a_quick_map",
+      ios: "mappin.and.ellipse",
+      md: "location_on",
+      run: () => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent("Union Building, Ulaanbaatar")}`),
     },
-    [statsY, height],
-  );
+  ] as const;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -77,21 +78,47 @@ export default function Home() {
           <DailyHanzi />
         </Animated.View>
 
-        <Animated.View entering={enter(3)} style={{ marginTop: GAP }}>
-          <EnrollCard />
-        </Animated.View>
-
         <Animated.View entering={enter(4)} style={{ marginTop: space.xxl }}>
-          <SectionHead edge={16} title={t("h_courses")} action={t("a_see_all")} onAction={() => router.navigate("/courses")} />
-          <LevelCarousel />
+          <SectionHead edge={16} title={t("a_courses")} action={t("a_see_all")} onAction={() => router.navigate("/courses")} />
+          <FlatList
+            horizontal
+            data={courses}
+            keyExtractor={(x) => x.id}
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={cardW + space.md}
+            decelerationRate="fast"
+            contentContainerStyle={{ paddingHorizontal: 16, gap: space.md, paddingBottom: space.md }}
+            renderItem={({ item }) => <CourseCardTall course={item} width={cardW} />}
+          />
         </Animated.View>
 
-        <Animated.View entering={enter(5)} style={{ marginTop: GAP }} onLayout={(e) => setStatsY(e.nativeEvent.layout.y)}>
-          <StatsRow go={statsSeen} />
+        <Animated.View entering={enter(5)} style={{ marginTop: GAP }}>
+          <StatsCard
+            stats={[
+              { n: academy.graduates, k: "a_graduates", ios: "person.3.fill", md: "groups" },
+              { n: `${academy.yearsExp}+`, k: "a_years", ios: "calendar", md: "calendar_month" },
+              { n: academy.partnerUniversities, k: "a_unis", ios: "graduationcap", md: "school" },
+            ]}
+          />
         </Animated.View>
 
-        <Animated.View entering={enter(6)} style={{ marginTop: GAP }}>
-          <QuickRow />
+        {/* Quick actions */}
+        <Animated.View entering={enter(6)} style={{ flexDirection: "row", gap: space.sm, marginHorizontal: space.xl, marginTop: space.md }}>
+          {quick.map((q, i) => (
+            <Tap
+              key={q.key}
+              onPress={q.run}
+              style={[
+                { flex: 1, alignItems: "center", gap: 8, paddingVertical: space.lg, borderRadius: radius.lg, backgroundColor: i === 0 ? c.seal : c.card },
+                i === 0 ? shadow(c.seal, 10, 22, 0.3) : shadow("#000", 6, 16, 0.05),
+              ]}
+            >
+              <Icon ios={q.ios} md={q.md} size={24} color={i === 0 ? c.onSeal : c.seal} />
+              <Txt v="caption" color={i === 0 ? c.onSeal : c.inkSoft}>
+                {t(q.key)}
+              </Txt>
+            </Tap>
+          ))}
         </Animated.View>
 
         {/* No level yet: invite to the placement quiz (the HSK cards above cover the rest). */}
