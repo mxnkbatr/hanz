@@ -17,6 +17,11 @@ export function courseHanzi(c: CourseLive) {
 }
 
 /** Plans and the lowest price, exactly as the website's course page works them out. */
+/** Faint character and small word on each level's hero. */
+export const LEVEL_GLYPH: Record<number, string> = { 1: "学", 2: "说", 3: "读", 4: "写", 5: "听", 6: "通" };
+/** Each level's colour (HSK 3 graphite instead of black so the photo still shows). */
+export const LEVEL_TINT: Record<number, string> = { 1: "#E5262B", 2: "#C2410C", 3: "#2A2A2F", 4: "#B45309", 5: "#4338CA", 6: "#6D28D9" };
+
 export function coursePlans(c: CourseLive) {
   const program = programs.find((p) => p.id === programFromInterest(c.id));
   const plans = c.level ? plansForLevel(program, c.id) : (program?.plans ?? []);

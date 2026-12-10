@@ -5,7 +5,7 @@ import { Linking, Modal, Pressable, ScrollView, Share, useColorScheme, View } fr
 import Animated, { FadeIn, FadeInDown, SlideInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { coursePlans, durationLabel, useCourseText } from "@/components/course";
+import { coursePlans, durationLabel, LEVEL_GLYPH, LEVEL_TINT, useCourseText } from "@/components/course";
 import { ParallaxDetail } from "@/components/detail";
 import { haptic, Icon, Img, Tap, Txt } from "@/components/ui";
 import { useContent } from "@/lib/content";
@@ -18,11 +18,7 @@ import { hanziSerif, night, shadow, useTheme } from "@/theme";
 const EDGE = 16;
 const enter = (i: number) => FadeInDown.delay(120 + i * 60).springify().damping(18);
 
-/** Faint character and small word on each level's hero. */
-const GLYPH: Record<number, string> = { 1: "学", 2: "说", 3: "读", 4: "写", 5: "听", 6: "通" };
 const WORD: Record<number, string> = { 1: "你好", 2: "朋友", 3: "读书", 4: "写作", 5: "听说", 6: "流利" };
-/** Each level's colour (HSK 3 graphite instead of black so the photo still shows). */
-const TINT: Record<number, string> = { 1: "#E5262B", 2: "#C2410C", 3: "#2A2A2F", 4: "#B45309", 5: "#4338CA", 6: "#6D28D9" };
 /** Characters learnt by the end of each level (HSK 3.0). */
 const CHARS: Record<number, number> = { 1: 300, 2: 600, 3: 900, 4: 1200, 5: 1500, 6: 1800 };
 
@@ -112,7 +108,7 @@ export default function CourseDetail() {
   const [teacher, setTeacher] = useState<TeamMemberCms | null>(null);
 
   const level = course.level ?? 0;
-  const tint = TINT[level] ?? c.seal;
+  const tint = LEVEL_TINT[level] ?? c.seal;
   const left = course.seatsLeft;
   const total = course.seatsTotal ?? 0;
   const full = left === 0;
@@ -147,7 +143,7 @@ export default function CourseDetail() {
           <LinearGradient colors={["transparent", `${tint}AA`, `${tint}F2`]} locations={[0.25, 0.65, 1]} style={{ position: "absolute", inset: 0 }} />
           {level ? (
             <>
-              <Txt style={{ position: "absolute", right: -30, top: 60, fontSize: 280, lineHeight: 320, fontWeight: "900", fontFamily: hanziSerif, color: "rgba(255,255,255,0.14)" }}>{GLYPH[level]}</Txt>
+              <Txt style={{ position: "absolute", right: -30, top: 60, fontSize: 280, lineHeight: 320, fontWeight: "900", fontFamily: hanziSerif, color: "rgba(255,255,255,0.14)" }}>{LEVEL_GLYPH[level]}</Txt>
               <Txt style={{ position: "absolute", left: EDGE + 4, top: 120, fontSize: 34, lineHeight: 42, fontWeight: "900", fontFamily: hanziSerif, color: "rgba(255,255,255,0.5)" }}>{WORD[level]}</Txt>
             </>
           ) : null}
