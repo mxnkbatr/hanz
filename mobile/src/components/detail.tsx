@@ -12,7 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { radius, space, useTheme } from "@/theme";
+import { radius, shadow, space, useTheme } from "@/theme";
 import { Icon, Img, Tap, Txt } from "./ui";
 
 /**
@@ -30,6 +30,8 @@ export function ParallaxDetail({
   glyph,
   heroOverlay,
   footer,
+  actions,
+  footerCard,
   children,
 }: {
   image?: string;
@@ -38,6 +40,10 @@ export function ParallaxDetail({
   glyph?: string;
   heroOverlay?: ReactNode;
   footer?: ReactNode;
+  /** Round buttons on the hero's top right (e.g. save, share). */
+  actions?: ReactNode;
+  /** Footer as a raised card with rounded top corners. */
+  footerCard?: boolean;
   children: ReactNode;
 }) {
   const c = useTheme();
@@ -156,7 +162,9 @@ export function ParallaxDetail({
 
       <Tap
         onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-        style={{ position: "absolute", top: insets.top + 6, left: space.lg, width: 40, height: 40, borderRadius: 20, overflow: "hidden", backgroundColor: c.cardAlt }}
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+        style={{ position: "absolute", top: insets.top + 6, left: space.lg, width: 44, height: 44, borderRadius: 22, overflow: "hidden", backgroundColor: c.cardAlt }}
       >
         <Animated.View style={[{ position: "absolute", inset: 0 }, backDark]}>
           <BlurView tint="dark" intensity={50} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.28)" }} />
@@ -166,7 +174,15 @@ export function ParallaxDetail({
         </View>
       </Tap>
 
-      {footer ? (
+      {actions ? <View style={{ position: "absolute", top: insets.top + 6, right: space.lg, flexDirection: "row", gap: 10 }}>{actions}</View> : null}
+
+      {footer && footerCard ? (
+        <View style={[{ position: "absolute", left: 0, right: 0, bottom: 0, borderTopLeftRadius: 26, borderTopRightRadius: 26 }, shadow("#000", -8, 24, 0.1)]}>
+          <BlurView tint={c.blurTint} intensity={90} style={{ overflow: "hidden", borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: space.lg, paddingTop: 14, paddingBottom: Math.max(insets.bottom, space.md) + 4, backgroundColor: Platform.OS === "web" ? `${c.card}F5` : `${c.card}CC` }}>
+            {footer}
+          </BlurView>
+        </View>
+      ) : footer ? (
         <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
           <BlurView tint={c.blurTint} intensity={90} style={{ paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: Math.max(insets.bottom, space.md) + 4, borderTopWidth: 0.5, borderTopColor: c.line, backgroundColor: Platform.OS === "web" ? `${c.bg}E6` : undefined }}>
             {footer}

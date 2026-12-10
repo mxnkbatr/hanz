@@ -1,7 +1,9 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Href } from "expo-router";
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { loc } from "@/shared";
+import { useCards } from "./cards";
 import { useContent } from "./content";
 import { useI18n } from "./i18n";
 import { usePrefs } from "./prefs";
@@ -9,13 +11,45 @@ import { dayNumber, meaningOf, wordFor } from "./words";
 
 export type InboxItem = {
   id: string;
-  kind: "news" | "seats" | "start" | "daily";
+  kind: "news" | "seats" | "start" | "daily" | "cards" | "game";
   title: string;
   body: string;
   /** For ordering, newest first. */
   at: number;
   href: Href;
+  /** Small button on the card, e.g. "Review". */
+  action?: string;
 };
+
+/** When the tone check came out; its announcement shows for 30 days after. */
+const TONES_OUT = new Date(2026, 11, 8, 10, 0).getTime();
+const MONTH = 30 * 86_400_000;
+
+/* ------------------------------------------------------------------ hidden */
+
+const HIDDEN_KEY = "hanz-inbox-hidden";
+const listeners = new Set<(ids: string[]) => void>();
+let hiddenCache: string[] | null = null;
+
+/** Notifications swiped away on this phone. */
+export function useHiddenInbox() {
+  const [hidden, setHidden] = useState<string[]>(hiddenCache ?? []);
+  useEffect(() => {
+    listeners.add(setHidden);
+    if (hiddenCache === null)
+      void AsyncStorage.getItem(HIDDEN_KEY).then((v) => {
+        hiddenCache = v ? (JSON.parse(v) as string[]) : [];
+        listeners.forEach((l) => l(hiddenCache!));
+      });
+    return () => void listeners.delete(setHidden);
+  }, []);
+  const hide = useCallback((id: string) => {
+    hiddenCache = [...(hiddenCache ?? []), id].slice(-300);
+    void AsyncStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenCache));
+    listeners.forEach((l) => l(hiddenCache!));
+  }, []);
+  return { hidden, hide };
+}
 
 /** "2026.03.01" or "2026-03-01" → ms; unknown → 0. */
 function parseDate(s?: string) {
@@ -33,6 +67,8 @@ export function useInbox() {
   const { news, courses } = useContent();
   const { t, lang } = useI18n();
   const { seen } = usePrefs();
+  const { dueCount } = useCards();
+  const { hidden } = useHiddenInbox();
 
   return useMemo(() => {
     const items: InboxItem[] = [];
@@ -49,6 +85,22 @@ export function useInbox() {
         at: midnight + 9 * 3600_000,
         href: "/",
       });
+    }
+
+    if (dueCount > 0) {
+      items.push({
+        id: `cards:${dayNumber(today)}`,
+        kind: "cards",
+        title: t("i_cards_t").replace("{n}", String(dueCount)),
+        body: t("i_cards_d"),
+        at: midnight + 9 * 3600_000,
+        href: "/game/cards",
+        action: t("i_cards_btn"),
+      });
+    }
+
+    if (today.getTime() - TONES_OUT < MONTH) {
+      items.push({ id: "game:tones", kind: "game", title: t("i_tones_t"), body: t("i_tones_d"), at: TONES_OUT, href: "/game/tones", action: t("i_try") });
     }
 
     for (const n of news.slice(0, 8)) {
@@ -89,8 +141,10 @@ export function useInbox() {
       }
     }
 
-    items.sort((a, b) => b.at - a.at);
-    const unread = items.filter((i) => !seen.includes(i.id)).length;
-    return { items, unread, seen };
-  }, [news, courses, t, lang, seen]);
+    // Older than 30 days, or swiped away, is gone.
+    const fresh = items.filter((i) => !hidden.includes(i.id) && (!i.at || today.getTime() - i.at < MONTH));
+    fresh.sort((a, b) => b.at - a.at);
+    const unread = fresh.filter((i) => !seen.includes(i.id)).length;
+    return { items: fresh, unread, seen };
+  }, [news, courses, t, lang, seen, dueCount, hidden]);
 }

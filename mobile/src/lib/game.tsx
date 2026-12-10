@@ -116,9 +116,14 @@ type Progress = {
   lastDay: number;
   /** XP earned per day (day number → XP), last 60 days, for the activity chart. */
   days: Record<string, number>;
+  /** Reward chests already opened on the adventure path. */
+  chests: string[];
 };
 
-const EMPTY: Progress = { xp: 0, stars: {}, bestSpeed: 0, bestMatch: 0, streak: 0, lastDay: 0, days: {} };
+const EMPTY: Progress = { xp: 0, stars: {}, bestSpeed: 0, bestMatch: 0, streak: 0, lastDay: 0, days: {}, chests: [] };
+
+/** XP inside a reward chest. */
+export const CHEST_XP = 30;
 
 /** Adds today's XP and drops days older than 60. */
 function logDay(days: Record<string, number>, n: number) {
@@ -139,6 +144,7 @@ type Ctx = Progress & {
   setBestMatch: (seconds: number) => boolean;
   totalStars: number;
   isUnlocked: (stage: Stage, placementLevel: number | null) => boolean;
+  openChest: (id: string) => void;
 };
 
 const GameCtx = createContext<Ctx | null>(null);
@@ -179,6 +185,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ...p,
       ready,
       addXp: (n) => save((cur) => ({ ...touchDay(cur), xp: cur.xp + n, days: logDay(cur.days ?? {}, n) })),
+      openChest: (id) =>
+        save((cur) => ((cur.chests ?? []).includes(id) ? cur : { ...touchDay(cur), chests: [...(cur.chests ?? []), id], xp: cur.xp + CHEST_XP, days: logDay(cur.days ?? {}, CHEST_XP) })),
       finishStage: (id, stars) => save((cur) => ({ ...cur, stars: { ...cur.stars, [id]: Math.max(cur.stars[id] ?? 0, stars) } })),
       setBestSpeed: (score) => {
         const best = score > p.bestSpeed;
@@ -190,7 +198,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         if (best) save((cur) => ({ ...cur, bestMatch: seconds }));
         return best;
       },
-      totalStars: Object.values(p.stars).reduce((a, b) => a + b, 0),
+      totalStars: Object.entries(p.stars).reduce((a, [k, b]) => (k.startsWith("write-") ? a : a + b), 0),
       // A stage opens when the one before it has a star. A whole world opens when the
       // previous world's first stage is cleared, or straight away up to the placement level.
       isUnlocked: (stage, placementLevel) => {

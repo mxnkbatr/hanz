@@ -22,11 +22,11 @@ export default function Enroll() {
   const c = useTheme();
   const { t } = useI18n();
   const { session } = useAuth();
-  const params = useLocalSearchParams<{ course?: string }>();
+  const params = useLocalSearchParams<{ course?: string; plan?: string }>();
 
   const [level, setLevel] = useState(LEVELS.includes(params.course ?? "") ? params.course! : "hsk1");
   const plans = plansForLevel(intensive, level);
-  const [planId, setPlanId] = useState(plans[0]?.id);
+  const [planId, setPlanId] = useState(plans.find((p) => p.id === params.plan)?.id ?? plans[0]?.id);
   const plan = plans.find((p) => p.id === planId) ?? plans[0];
 
   const accountPhone = session?.user?.email?.endsWith("@phone.khanz.mn") ? displayIdentity(session.user.email) : "";

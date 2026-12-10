@@ -94,16 +94,7 @@ function Nav() {
             contentStyle: { backgroundColor: c.bg },
           }}
         />
-        <Stack.Screen
-          name="notifications"
-          options={{
-            presentation: "formSheet",
-            sheetAllowedDetents: [0.6, 1],
-            sheetGrabberVisible: true,
-            sheetCornerRadius: 28,
-            contentStyle: { backgroundColor: c.bg },
-          }}
-        />
+        <Stack.Screen name="notifications" options={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
         <Stack.Screen
           name="sign-in"
           options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}

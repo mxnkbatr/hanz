@@ -35,10 +35,11 @@ export function GlassBar({ title, y, right }: { title: string; y: SharedValue<nu
   const fade = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [24, 60], [0, 1], Extrapolation.CLAMP) }));
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 48 }}>
-      <Animated.View style={[{ position: "absolute", inset: 0 }, fade]}>
+      {/* Invisible until scrolled, and never in the way of the buttons under it. */}
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", inset: 0 }, fade]}>
         <BlurView tint={c.blurTint} intensity={80} style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: c.line, backgroundColor: Platform.OS === "web" ? `${c.bg}E6` : undefined }} />
       </Animated.View>
-      <Animated.View style={[{ position: "absolute", left: 0, right: 0, bottom: 12, alignItems: "center" }, fade]}>
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, right: 0, bottom: 12, alignItems: "center" }, fade]}>
         <Txt v="h3">{title}</Txt>
       </Animated.View>
       {right ? <View style={{ position: "absolute", right: space.lg, bottom: 6 }}>{right}</View> : null}
