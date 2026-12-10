@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { speakChinese } from "@/components/daily-hanzi";
 import { Confetti, GameTopBar } from "@/components/game-ui";
+import { StampBurst } from "@/components/stamp";
 import { Button, haptic, Icon, Tap, Txt } from "@/components/ui";
 import { useCards } from "@/lib/cards";
 import { useGame } from "@/lib/game";
@@ -185,6 +186,7 @@ export default function Flashcards() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + space.lg }}>
       {done && xp ? <Confetti count={50} /> : null}
+      {done && xp ? <StampBurst fire={1} glyph="棒" size={140} hold={1000} caption={`+${xp} XP`} /> : <StampBurst fire={known} glyph="记" size={88} hold={120} />}
       <GameTopBar onClose={close}>
         <View style={{ flex: 1, gap: 6 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>

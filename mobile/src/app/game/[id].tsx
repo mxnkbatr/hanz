@@ -6,6 +6,7 @@ import Animated, { FadeIn, FadeInDown, FadeInRight, ZoomIn } from "react-native-
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnswerButton, ComboBadge, Confetti, FloatPoints, GameTopBar, Hearts, leave, PromptCard, StarRow, TimerBar, useCountUp, type AnswerState } from "@/components/game-ui";
+import { StampBurst } from "@/components/stamp";
 import { Button, haptic, Icon, Txt } from "@/components/ui";
 import {
   findStage,
@@ -26,6 +27,9 @@ const MASCOT = require("@/assets/images/mascot-hero.png");
 
 type Phase = "intro" | "play" | "win" | "lose";
 
+/** Seal characters for a right answer: 对 right, 好 good, 棒 great. */
+const RIGHT_GLYPHS = ["对", "好", "棒"];
+
 export default function StageGame() {
   const c = useTheme();
   const { t } = useI18n();
@@ -44,6 +48,7 @@ export default function StageGame() {
   const [score, setScore] = useState(0);
   const [right, setRight] = useState(0);
   const [float, setFloat] = useState<{ id: number; text: string } | null>(null);
+  const [stamps, setStamps] = useState(0);
   const [result, setResult] = useState<{ stars: number; xp: number; levelUp: boolean } | null>(null);
   const shownAt = useRef(0);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -114,6 +119,7 @@ export default function StageGame() {
       setScore(nextScore);
       setCombo(combo + 1);
       setFloat({ id: Date.now(), text: `+${points}` });
+      setStamps((n) => n + 1);
       haptic.success();
     } else {
       nextHearts -= 1;
@@ -228,6 +234,7 @@ export default function StageGame() {
         </View>
       </Animated.View>
 
+      <StampBurst fire={stamps} glyph={RIGHT_GLYPHS[stamps % RIGHT_GLYPHS.length]} size={92} hold={200} />
       {float ? <FloatPoints id={float.id} text={float.text} /> : null}
     </View>
   );
@@ -314,6 +321,7 @@ function StageResult({
         <Button tone={won && next ? "ghost" : "seal"} title={t("g_retry")} onPress={onRetry} />
         <Button tone="ghost" title={t("g_to_map")} onPress={onClose} />
       </Animated.View>
+      {won ? <StampBurst fire={1} glyph={result?.levelUp ? "升" : "过"} size={150} hold={1100} caption={result?.levelUp ? t("g_lvlup") : undefined} /> : null}
     </View>
   );
 }

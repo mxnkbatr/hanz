@@ -48,6 +48,8 @@ export const haptic = {
   soft: () => Platform.OS !== "web" && void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
   success: () => Platform.OS !== "web" && void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
   error: () => Platform.OS !== "web" && void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
+  /** The thud of a seal pressed onto paper. */
+  stamp: () => Platform.OS !== "web" && void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy),
 };
 
 /* ------------------------------------------------------------------ Tap */

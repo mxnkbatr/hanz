@@ -8,7 +8,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ContentProvider } from "@/lib/content";
 import { CardsProvider } from "@/lib/cards";
-import { GameProvider } from "@/lib/game";
+import { GameProvider, useGame } from "@/lib/game";
+import { syncHanziWidget } from "@/lib/widget-sync";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { PrefsProvider, usePrefs } from "@/lib/prefs";
 import { registerPush } from "@/lib/push";
@@ -43,6 +44,12 @@ function Nav() {
   useEffect(() => {
     if (userId) void registerPush();
   }, [userId, reminder]);
+
+  // iOS widget "Өдрийн ханз": two weeks of words, plus today's streak.
+  const { streak, ready: gameReady } = useGame();
+  useEffect(() => {
+    if (gameReady) syncHanziWidget(lang, streak);
+  }, [gameReady, lang, streak]);
 
   // First launch: the welcome slides open over Home once, then never again.
   useEffect(() => {

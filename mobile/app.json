@@ -41,6 +41,29 @@
             "image": "./assets/images/splash-icon.png"
           }
         }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.mn.hanz.academy",
+          "widgets": [
+            {
+              "name": "HanziWidget",
+              "displayName": "Өдрийн ханз",
+              "description": "Өдөр бүр шинэ HSK үг: ханз, пиньинь, утга.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/HanziWidget.tsx"
+              },
+              "android": null
+            }
+          ]
+        }
       ]
     ],
     "experiments": {

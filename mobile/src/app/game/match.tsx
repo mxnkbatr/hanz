@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { speakChinese } from "@/components/daily-hanzi";
 import { Confetti, GameTopBar, StarRow } from "@/components/game-ui";
+import { StampBurst } from "@/components/stamp";
 import { Button, haptic, Icon, Tap, Txt } from "@/components/ui";
 import { useGame, wordPairs } from "@/lib/game";
 import { useI18n } from "@/lib/i18n";
@@ -153,6 +154,7 @@ export default function MatchGame() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + space.lg }}>
       {done ? <Confetti /> : null}
+      {done ? <StampBurst fire={1} glyph="配" size={140} hold={1000} caption={`+${done.xp} XP`} /> : null}
       <GameTopBar onClose={close}>
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6 }}>
           <Icon ios="square.grid.2x2.fill" md="grid_view" size={15} color="#7C4DDB" />

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { speakChinese } from "@/components/daily-hanzi";
 import { Confetti, GameTopBar, StarRow } from "@/components/game-ui";
 import { HanziCanvas, type CanvasMode } from "@/components/hanzi-canvas";
+import { StampBurst } from "@/components/stamp";
 import { Button, haptic, Icon, Tap, Txt } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { useI18n } from "@/lib/i18n";
@@ -87,6 +88,7 @@ export default function WritePractice() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + space.md }}>
       {done ? <Confetti count={45} /> : null}
+      {done ? <StampBurst fire={1} glyph={item.ch} size={140} hold={1000} caption={`+${done.xp} XP`} /> : null}
       <GameTopBar onClose={() => router.dismissTo("/play")}>
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6 }}>
           <Icon ios="pencil.and.scribble" md="draw" size={16} color={c.seal} />

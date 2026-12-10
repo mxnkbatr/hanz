@@ -5,6 +5,7 @@ import Animated, { FadeIn, FadeInDown, FadeInRight, ZoomIn } from "react-native-
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnswerButton, ComboBadge, Confetti, GameTopBar, leave, PromptCard, useCountUp, type AnswerState } from "@/components/game-ui";
+import { StampBurst } from "@/components/stamp";
 import { Button, haptic, Icon, Txt } from "@/components/ui";
 import { speedQuestions, useGame, type GameQ } from "@/lib/game";
 import { useI18n } from "@/lib/i18n";
@@ -150,6 +151,7 @@ function SpeedResult({ score, best, xp, onRetry, onClose }: { score: number; bes
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.lg, paddingHorizontal: space.xl }}>
       {best && score > 0 ? <Confetti /> : null}
+      {best && score > 0 ? <StampBurst fire={1} glyph="赢" size={140} hold={1000} /> : null}
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: space.lg }}>
         <Animated.View entering={FadeIn}>
           <Txt v="label" color="#F08C00">
