@@ -1,25 +1,23 @@
-import { useMemo, useState } from "react";
-import { RefreshControl, ScrollView, TextInput, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, TextInput, useColorScheme, View } from "react-native";
 import Animated, { FadeIn, useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { coursePlans, CourseRow } from "@/components/course";
+import { CourseLine, coursePlans, CourseRow } from "@/components/course";
 import { EmptyState } from "@/components/empty";
-import { BrandRow } from "@/components/header";
+import { HskPath, TestBanner } from "@/components/courses-top";
+import { AppBrandRow } from "@/components/header";
 import { GlassBar } from "@/components/screen";
-import { Appear, haptic, Icon, Tap, Txt } from "@/components/ui";
+import { Appear, haptic, Icon, SectionHead, Tap, Txt } from "@/components/ui";
 import { useContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { loc, type CourseLive } from "@/shared";
 import { radius, shadow, space, useTheme } from "@/theme";
 
-const FILTERS = [
-  { id: "all", ios: "square.grid.2x2.fill", md: "grid_view" },
-  { id: "beginner", ios: "leaf.fill", md: "eco" },
-  { id: "intermediate", ios: "chart.bar.fill", md: "signal_cellular_alt" },
-  { id: "advanced", ios: "crown.fill", md: "workspace_premium" },
-] as const;
+const FILTERS = [{ id: "all" }, { id: "beginner" }, { id: "intermediate" }, { id: "advanced" }] as const;
 type FilterId = (typeof FILTERS)[number]["id"];
+
+const EDGE = 16;
 
 const SORTS = ["level", "price", "seats"] as const;
 type Sort = (typeof SORTS)[number];
@@ -41,14 +39,20 @@ function useHaystack(courses: CourseLive[]) {
   );
 }
 
-/** Courses: brand header, search with sort, level chips, full course cards. */
+/** Courses: brand header, placement test, search, HSK path, level chips, a featured card and photo rows. */
 export default function Courses() {
   const c = useTheme();
+  const dark = useColorScheme() === "dark";
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const { courses, refresh, refreshing } = useContent();
   const [filter, setFilter] = useState<FilterId>("all");
   const [q, setQ] = useState("");
+  const [needle, setNeedle] = useState("");
+  useEffect(() => {
+    const id = setTimeout(() => setNeedle(q.trim().toLowerCase()), 300);
+    return () => clearTimeout(id);
+  }, [q]);
   const [sort, setSort] = useState<Sort>("level");
   const [sortOpen, setSortOpen] = useState(false);
   const hay = useHaystack(courses);
@@ -61,33 +65,35 @@ export default function Courses() {
   // Only offer the stages that actually have a course.
   const filters = FILTERS.filter((f) => f.id === "all" || courses.some((x) => x.filter === f.id));
   const list = useMemo(() => {
-    const needle = q.trim().toLowerCase();
     const out = courses.filter((x) => (filter === "all" || x.filter === filter) && (!needle || hay.get(x.id)?.includes(needle)));
     const price = (x: CourseLive) => coursePlans(x).from || Number.MAX_SAFE_INTEGER;
     if (sort === "price") out.sort((a, b) => price(a) - price(b));
     if (sort === "seats") out.sort((a, b) => (a.seatsLeft ?? 999) - (b.seatsLeft ?? 999));
     if (sort === "level") out.sort((a, b) => (a.level ?? 99) - (b.level ?? 99));
     return out;
-  }, [courses, filter, q, sort, hay]);
+  }, [courses, filter, needle, sort, hay]);
 
   const header = (
-    <View style={{ gap: space.lg, marginBottom: space.lg }}>
-      <BrandRow />
+    <View style={{ gap: 14, marginBottom: 14 }}>
+      <View style={{ paddingHorizontal: EDGE }}>
+        <AppBrandRow />
+      </View>
 
-      {/* Title with a faint 课 behind it */}
-      <View style={{ paddingHorizontal: space.xl, marginTop: space.sm }}>
-        <Txt style={{ position: "absolute", right: 10, top: -36, fontSize: 150, lineHeight: 170, fontWeight: "900", color: c.sealSoft }}>课</Txt>
-        <Txt v="title" style={{ fontSize: 40, lineHeight: 46 }}>
+      {/* Title */}
+      <View style={{ paddingHorizontal: EDGE, marginTop: 6 }}>
+        <Txt style={{ fontSize: 30, lineHeight: 36, fontWeight: "900", letterSpacing: -0.5 }}>
           {t("nav_courses")}
         </Txt>
-        <Txt v="body" muted style={{ marginTop: 2 }}>
+        <Txt v="small" muted style={{ marginTop: 2 }}>
           {t("k_lead")}
         </Txt>
       </View>
 
+      <TestBanner />
+
       {/* Search + sort */}
-      <View style={{ flexDirection: "row", gap: space.sm, paddingHorizontal: space.xl }}>
-        <View style={[{ flex: 1, flexDirection: "row", alignItems: "center", gap: space.sm, height: 52, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: c.card }, shadow("#000", 6, 18, 0.07)]}>
+      <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: EDGE }}>
+        <View style={[{ flex: 1, flexDirection: "row", alignItems: "center", gap: space.sm, height: 52, paddingHorizontal: space.lg, borderRadius: 18, backgroundColor: c.card, borderWidth: dark ? 1 : 0, borderColor: c.line }, shadow("#000", 6, 18, dark ? 0 : 0.06)]}>
           <Icon ios="magnifyingglass" md="search" size={19} color={c.inkSoft} />
           <TextInput
             value={q}
@@ -106,14 +112,14 @@ export default function Courses() {
         </View>
         <Tap
           onPress={() => setSortOpen(!sortOpen)}
-          style={[{ width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: sortOpen || sort !== "level" ? c.ink : c.card }, shadow("#000", 6, 18, 0.07)]}
+          style={[{ width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: sortOpen || sort !== "level" ? c.seal : c.card, borderWidth: dark && !(sortOpen || sort !== "level") ? 1 : 0, borderColor: c.line }, shadow("#000", 6, 18, dark ? 0 : 0.06)]}
         >
-          <Icon ios="slider.horizontal.3" md="tune" size={20} color={sortOpen || sort !== "level" ? c.bg : c.ink} />
+          <Icon ios="slider.horizontal.3" md="tune" size={20} color={sortOpen || sort !== "level" ? "#fff" : c.ink} />
         </Tap>
       </View>
 
       {sortOpen ? (
-        <Animated.View entering={FadeIn.duration(160)} style={{ marginHorizontal: space.xl, padding: 6, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, gap: 2 }}>
+        <Animated.View entering={FadeIn.duration(160)} style={{ marginHorizontal: EDGE, padding: 6, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, gap: 2 }}>
           <Txt v="label" muted style={{ padding: 8 }}>
             {t("k_sort")}
           </Txt>
@@ -139,22 +145,25 @@ export default function Courses() {
         </Animated.View>
       ) : null}
 
+      <HskPath />
+
       {/* Level chips */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl, gap: space.sm }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: EDGE, gap: 8 }}>
         {filters.map((f) => {
           const on = f.id === filter;
           return (
             <Tap
               key={f.id}
               onPress={() => setFilter(f.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
               style={[
-                { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, height: 44, borderRadius: radius.pill, backgroundColor: on ? c.seal : c.card },
-                on ? shadow(c.seal, 8, 16, 0.3) : shadow("#000", 4, 12, 0.05),
+                { justifyContent: "center", paddingHorizontal: 18, height: 44, borderRadius: radius.pill, backgroundColor: on ? c.seal : c.card, borderWidth: on ? 0 : StyleSheet.hairlineWidth, borderColor: c.line },
+                on ? shadow(c.seal, 8, 16, 0.28) : null,
               ]}
             >
-              <Icon ios={f.ios} md={f.md} size={17} color={on ? "#fff" : c.ink} />
               <Txt v="small" color={on ? "#fff" : c.ink} style={{ fontWeight: "800" }}>
-                {f.id === "all" ? t("a_all") : t(`tag_${f.id}`)}
+                {f.id === "all" ? `${t("a_all")} · ${courses.length}` : t(`k_f_${f.id}`)}
               </Txt>
             </Tap>
           );
@@ -162,7 +171,7 @@ export default function Courses() {
       </ScrollView>
 
       {q || filter !== "all" ? (
-        <Txt v="caption" muted style={{ paddingHorizontal: space.xl }}>
+        <Txt v="caption" muted style={{ paddingHorizontal: EDGE }}>
           {t("k_found").replace("{n}", String(list.length))}
         </Txt>
       ) : null}
@@ -179,7 +188,7 @@ export default function Courses() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: insets.top + space.md, paddingBottom: 140 }}
+        contentContainerStyle={{ paddingTop: insets.top + space.md, paddingBottom: 110 + insets.bottom }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.seal} />}
         ListHeaderComponent={header}
         ListEmptyComponent={
@@ -194,8 +203,19 @@ export default function Courses() {
           />
         }
         renderItem={({ item, index }) => (
-          <Appear index={index} style={{ paddingHorizontal: space.xl, marginBottom: space.xl }}>
-            <CourseRow course={item} />
+          <Appear index={index} style={{ paddingHorizontal: EDGE, marginBottom: index === 0 ? 0 : 10 }}>
+            {index === 0 ? (
+              <>
+                <CourseRow course={item} />
+                {list.length > 1 ? (
+                  <View style={{ marginTop: space.xxl }}>
+                    <SectionHead edge={0} title={t("k_others")} />
+                  </View>
+                ) : null}
+              </>
+            ) : (
+              <CourseLine course={item} />
+            )}
           </Appear>
         )}
       />

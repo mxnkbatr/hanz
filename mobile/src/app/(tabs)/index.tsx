@@ -13,16 +13,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CourseCardTall } from "@/components/course";
 import { DailyHanzi } from "@/components/daily-hanzi";
-import { Bell } from "@/components/header";
+import { AppBrandRow } from "@/components/header";
 import { LevelTestCard, ProgramCards, ScholarshipBanner, StatsCard, WhyKhanz } from "@/components/home";
-import { GAP, HeroToday, StreakPill, WeekCard } from "@/components/home-today";
+import { GAP, HeroToday, WeekCard } from "@/components/home-today";
 import { NewsRow } from "@/components/news";
 import { Icon, Img, SectionHead, Tap, Txt } from "@/components/ui";
 import { useContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { loc } from "@/shared";
-import { hanziSerif, radius, shadow, space, useTheme } from "@/theme";
+import { radius, shadow, space, useTheme } from "@/theme";
 
 /** Cards rise in one after another, 60 ms apart. */
 const enter = (i: number) => FadeInDown.delay(60 + i * 60).springify().damping(18).stiffness(140);
@@ -186,22 +186,8 @@ export default function Home() {
         <Animated.View style={[{ position: "absolute", inset: 0 }, barStyle]}>
           <BlurView tint={c.blurTint} intensity={80} style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: c.line, backgroundColor: Platform.OS === "web" ? `${c.bg}E6` : undefined }} />
         </Animated.View>
-        <View style={{ position: "absolute", left: 16, right: 16, bottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessibilityRole="header" accessibilityLabel="KHANZ Academy">
-            <View style={[{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.seal, alignItems: "center", justifyContent: "center" }, shadow(c.seal, 6, 14, 0.3)]}>
-              <Txt style={{ color: "#fff", fontWeight: "900", fontSize: 23, lineHeight: 28, fontFamily: hanziSerif }}>汉</Txt>
-            </View>
-            <View>
-              <Txt style={{ fontSize: 19, lineHeight: 20, fontWeight: "900", letterSpacing: 0.5 }}>KHANZ</Txt>
-              <Txt style={{ fontSize: 9, lineHeight: 11, fontWeight: "700", letterSpacing: 3.2 }} color={c.muted}>
-                {t("a_brand_sub")}
-              </Txt>
-            </View>
-          </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <StreakPill />
-            <Bell />
-          </View>
+        <View style={{ position: "absolute", left: 16, right: 16, bottom: 8 }}>
+          <AppBrandRow />
         </View>
       </View>
     </View>

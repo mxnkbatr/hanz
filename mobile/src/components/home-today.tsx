@@ -39,26 +39,6 @@ export function useCardStyle(): ViewStyle {
   return { marginHorizontal: EDGE, borderRadius: 28, backgroundColor: c.card, borderWidth: dark ? 1 : 0, borderColor: c.line, ...shadow("#000", 8, 24, dark ? 0 : 0.06) };
 }
 
-/* ------------------------------------------------------------------ header */
-
-export function StreakPill() {
-  const c = useTheme();
-  const { t } = useI18n();
-  const { streak } = useGame();
-  return (
-    <Tap
-      onPress={() => router.navigate("/play")}
-      accessibilityLabel={t("h_streak").replace("{n}", String(streak))}
-      style={[{ height: 44, minWidth: 64, paddingHorizontal: 14, borderRadius: 22, backgroundColor: c.card, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }, shadow("#000", 4, 12, 0.08)]}
-    >
-      <Icon ios="flame" md="local_fire_department" size={16} color="#F59E0B" weight="semibold" />
-      <Txt v="h3" style={{ fontSize: 15, lineHeight: 18 }}>
-        {streak}
-      </Txt>
-    </Tap>
-  );
-}
-
 /* ------------------------------------------------------------------ hero */
 
 export function HeroToday({ y }: { y: SharedValue<number> }) {

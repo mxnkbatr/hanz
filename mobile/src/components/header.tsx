@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 
+import { useGame } from "@/lib/game";
 import { useI18n } from "@/lib/i18n";
 import { useInbox } from "@/lib/inbox";
-import { shadow, space, useTheme } from "@/theme";
+import { hanziSerif, shadow, space, useTheme } from "@/theme";
 import { Icon, Tap, Txt } from "./ui";
 
 export function RoundButton({ onPress, children, label }: { onPress: () => void; children: ReactNode; label?: string }) {
@@ -60,6 +61,51 @@ export function BrandRow({ sub }: { sub?: string }) {
         <RoundButton onPress={() => router.navigate("/profile")}>
           <Icon ios="person" md="person" size={18} />
         </RoundButton>
+      </View>
+    </View>
+  );
+}
+
+/** Days in a row, from the game progress; opens the Play tab. */
+
+export function StreakPill() {
+  const c = useTheme();
+  const { t } = useI18n();
+  const { streak } = useGame();
+  return (
+    <Tap
+      onPress={() => router.navigate("/play")}
+      accessibilityLabel={t("h_streak").replace("{n}", String(streak))}
+      style={[{ height: 44, minWidth: 64, paddingHorizontal: 14, borderRadius: 22, backgroundColor: c.card, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }, shadow("#000", 4, 12, 0.08)]}
+    >
+      <Icon ios="flame" md="local_fire_department" size={16} color="#F59E0B" weight="semibold" />
+      <Txt v="h3" style={{ fontSize: 15, lineHeight: 18 }}>
+        {streak}
+      </Txt>
+    </Tap>
+  );
+}
+
+/** The Home header: 汉 seal + KHANZ / ACADEMY, the streak and the bell. Also on Courses. */
+export function AppBrandRow() {
+  const c = useTheme();
+  const { t } = useI18n();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessibilityRole="header" accessibilityLabel="KHANZ Academy">
+        <View style={[{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.seal, alignItems: "center", justifyContent: "center" }, shadow(c.seal, 6, 14, 0.3)]}>
+          <Txt style={{ color: "#fff", fontWeight: "900", fontSize: 23, lineHeight: 28, fontFamily: hanziSerif }}>汉</Txt>
+        </View>
+        <View>
+          <Txt style={{ fontSize: 19, lineHeight: 20, fontWeight: "900", letterSpacing: 0.5 }}>KHANZ</Txt>
+          <Txt style={{ fontSize: 9, lineHeight: 11, fontWeight: "700", letterSpacing: 3.2 }} color={c.muted}>
+            {t("a_brand_sub")}
+          </Txt>
+        </View>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <StreakPill />
+        <Bell />
       </View>
     </View>
   );
