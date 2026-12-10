@@ -90,20 +90,22 @@ export function ComboBadge({ combo, mult }: { combo: number; mult: number }) {
 /* ------------------------------------------------------------------ floating points */
 
 /** "+30" that rises and fades over the question after a right answer. */
-export function FloatPoints({ text, id }: { text: string; id: number }) {
+export function FloatPoints({ text, id, color, delay = 0 }: { text: string; id: number; color?: string; delay?: number }) {
   const c = useTheme();
   const y = useSharedValue(0);
   const o = useSharedValue(1);
   useEffect(() => {
     y.set(0);
     o.set(1);
-    y.set(withTiming(-70, { duration: 900, easing: Easing.out(Easing.cubic) }));
-    o.set(withDelay(450, withTiming(0, { duration: 450 })));
-  }, [id, y, o]);
+    o.set(delay ? 0 : 1);
+    if (delay) o.set(withDelay(delay, withTiming(1, { duration: 120 })));
+    y.set(withDelay(delay, withTiming(-70, { duration: 900, easing: Easing.out(Easing.cubic) })));
+    o.set(withDelay(delay + 450, withTiming(0, { duration: 450 })));
+  }, [id, y, o, delay]);
   const anim = useAnimatedStyle(() => ({ opacity: o.value, transform: [{ translateY: y.value }, { scale: 1 + (-y.value / 70) * 0.25 }] }));
   return (
     <Animated.View pointerEvents="none" style={[{ position: "absolute", alignSelf: "center", top: "38%" }, anim]}>
-      <Txt style={{ fontSize: 34, lineHeight: 40, fontWeight: "900", color: c.success }}>{text}</Txt>
+      <Txt style={{ fontSize: 34, lineHeight: 40, fontWeight: "900", color: color ?? c.success }}>{text}</Txt>
     </Animated.View>
   );
 }

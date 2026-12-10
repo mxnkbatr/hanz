@@ -8,6 +8,7 @@ import { dayNumber } from "@/lib/words";
 import { hanziSerif, night, shadow, useTheme } from "@/theme";
 import { useCardStyle } from "./home-today";
 import { ProgressRing } from "./progress";
+import { CountUp } from "./count-up";
 import { Txt } from "./ui";
 
 const MASCOT = require("@/assets/images/mascot-hero.png");
@@ -51,9 +52,7 @@ export function PlayerCard() {
       <View style={{ flexDirection: "row", gap: 8 }}>
         {stats.map((s) => (
           <View key={s.d} style={{ flex: 1, padding: 12, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.07)", gap: 2 }}>
-            <Txt color={s.color} style={{ fontSize: 18, lineHeight: 22, fontWeight: "900" }}>
-              {s.n}
-            </Txt>
+            <CountUp text={s.n} color={s.color} style={{ fontSize: 18, lineHeight: 22, fontWeight: "900" }} />
             <Txt v="caption" color={night.muted} numberOfLines={2} style={{ fontSize: 11, lineHeight: 13 }}>
               {s.d}
             </Txt>

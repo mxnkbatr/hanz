@@ -44,7 +44,7 @@ export function Img({ src, style, ...rest }: Omit<ImageProps, "source"> & { src?
 /* ------------------------------------------------------------------ haptics */
 
 export const haptic = {
-  tap: () => Platform.OS !== "web" && void Haptics.selectionAsync(),
+  tap: () => Platform.OS !== "web" && void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
   soft: () => Platform.OS !== "web" && void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
   success: () => Platform.OS !== "web" && void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
   error: () => Platform.OS !== "web" && void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
@@ -58,7 +58,7 @@ export const haptic = {
 export function Tap({
   children,
   style,
-  scaleTo = 0.965,
+  scaleTo = 0.96,
   onPress,
   hapticOff,
   ...rest
@@ -288,7 +288,7 @@ export function Button({
 export function Appear({ index = 0, style, children }: { index?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
   const v = useSharedValue(0);
   useEffect(() => {
-    v.set(withDelay(Math.min(index, 8) * 55, withSpring(1, { damping: 18, stiffness: 140 })));
+    v.set(withDelay(Math.min(index, 8) * 60, withSpring(1, { damping: 18, stiffness: 140 })));
   }, [index, v]);
   const anim = useAnimatedStyle(() => ({ opacity: Math.min(1, v.value), transform: [{ translateY: (1 - v.value) * 18 }] }));
   return <Animated.View style={[style, anim]}>{children}</Animated.View>;

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { Easing, runOnJS, useAnimatedProps, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
-import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
 
 import { matchStroke, medianPts, pathLength, type CharData, type Pt } from "@/lib/strokes";
 import { useTheme } from "@/theme";
@@ -85,6 +85,8 @@ export function HanziCanvas({
   playKey,
   onStroke,
   onDone,
+  coach,
+  glow,
 }: {
   data: CharData;
   size: number;
@@ -95,6 +97,10 @@ export function HanziCanvas({
   playKey: number;
   onStroke?: (ok: boolean, index: number) => void;
   onDone?: (mistakes: number) => void;
+  /** Teaching mode: the next stroke's number, direction and start always show; one miss shows the path. */
+  coach?: boolean;
+  /** Finished: the character turns gold. */
+  glow?: boolean;
 }) {
   const c = useTheme();
   const n = data.strokes.length;
@@ -151,7 +157,11 @@ export function HanziCanvas({
 
   const S = 1024;
   const stroke = (i: number) => data.strokes[i];
-  const showHint = mode === "write" && misses >= 2 && shown < n;
+  const showHint = mode === "write" && misses >= (coach ? 1 : 2) && shown < n;
+  // Coach marks for the next stroke: where it starts and which way it goes.
+  const cue = coach && mode === "write" && shown < n ? data.medians[shown] : null;
+  const cueTo = cue ? cue[Math.min(cue.length - 1, Math.max(1, Math.floor(cue.length / 3)))] : null;
+  const cueAngle = cue && cueTo ? Math.atan2(cueTo[1] - cue[0][1], cueTo[0] - cue[0][0]) : 0;
 
   return (
     <GestureDetector gesture={pan}>
@@ -170,7 +180,7 @@ export function HanziCanvas({
 
             {/* Strokes already done */}
             {data.strokes.slice(0, shown).map((s, i) => (
-              <Path key={`d${i}`} d={s} fill={mode === "write" && i === shown - 1 ? c.seal : c.ink} />
+              <Path key={`d${i}`} d={s} fill={glow ? "#F59E0B" : mode === "write" && i === shown - 1 ? c.seal : c.ink} />
             ))}
 
             {/* Watch: the next stroke brushes itself in */}
@@ -194,9 +204,29 @@ export function HanziCanvas({
               </>
             ) : null}
 
+            {/* Coach: direction arrow and pulsing start */}
+            {cue && cueTo && !showHint ? (
+              <>
+                <Line x1={cue[0][0]} y1={cue[0][1]} x2={cueTo[0]} y2={cueTo[1]} stroke={c.seal} strokeWidth={14} strokeLinecap="round" strokeDasharray={[30, 24]} opacity={0.7} />
+                <Path
+                  d={`M${cueTo[0]},${cueTo[1]} L${cueTo[0] - 70 * Math.cos(cueAngle - 0.5)},${cueTo[1] - 70 * Math.sin(cueAngle - 0.5)} M${cueTo[0]},${cueTo[1]} L${cueTo[0] - 70 * Math.cos(cueAngle + 0.5)},${cueTo[1] - 70 * Math.sin(cueAngle + 0.5)}`}
+                  stroke={c.seal}
+                  strokeWidth={14}
+                  strokeLinecap="round"
+                  opacity={0.7}
+                />
+                <StartDot at={cue[0]} color={c.seal} />
+              </>
+            ) : null}
+
             {/* The finger's ink */}
             {ink ? <Path d={ink} stroke={c.ink} strokeWidth={46} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={0.85} /> : null}
           </G>
+          {cue ? (
+            <SvgText x={cue[0][0] + 58} y={900 - cue[0][1] - 40} fill={c.seal} fontSize={72} fontWeight="900">
+              {shown + 1}
+            </SvgText>
+          ) : null}
         </Svg>
       </View>
     </GestureDetector>

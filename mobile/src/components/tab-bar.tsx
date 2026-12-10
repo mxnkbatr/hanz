@@ -1,9 +1,9 @@
 import { BlurView } from "expo-blur";
 import { usePathname } from "expo-router";
-import { TabList, Tabs, TabSlot, TabTrigger, type TabListProps, type TabTriggerSlotProps } from "expo-router/ui";
-import { useEffect, useState, type ComponentProps } from "react";
+import { defaultTabsSlotRender, TabList, Tabs, TabSlot, TabTrigger, type TabListProps, type TabTriggerSlotProps } from "expo-router/ui";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Platform, Pressable, useColorScheme, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useCards } from "@/lib/cards";
@@ -135,6 +135,19 @@ function GlassTabList({ children, style: _style, ...props }: TabListProps) {
   );
 }
 
+/** A tab's content rises 8px and fades in each time the tab is opened (fade only with Reduce Motion). */
+function TabScene({ focused, children }: { focused: boolean; children: ReactNode }) {
+  const reduce = useReducedMotion();
+  const p = useSharedValue(1);
+  useEffect(() => {
+    if (!focused) return;
+    p.set(0);
+    p.set(withTiming(1, { duration: 250, easing: Easing.out(Easing.cubic) }));
+  }, [focused, p]);
+  const style = useAnimatedStyle(() => ({ flex: 1, opacity: p.value, transform: [{ translateY: reduce ? 0 : (1 - p.value) * 8 }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
 /** Tabs with the brand bar, the same on iOS, Android and web. */
 export function BrandTabs() {
   const { t } = useI18n();
@@ -142,7 +155,10 @@ export function BrandTabs() {
   const { dueCount } = useCards();
   return (
     <Tabs>
-      <TabSlot style={{ height: "100%" }} />
+      <TabSlot
+        style={{ height: "100%" }}
+        renderFn={(d, o) => defaultTabsSlotRender({ ...d, render: () => <TabScene focused={o.isFocused}>{d.render()}</TabScene> }, o)}
+      />
       <TabList asChild>
         <GlassTabList>
           <TabTrigger name="index" href="/" asChild>

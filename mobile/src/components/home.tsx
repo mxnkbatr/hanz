@@ -24,6 +24,7 @@ import { speakChinese } from "./daily-hanzi";
 import { openSite } from "@/lib/site";
 import { whyHanzMeta } from "@/shared";
 import { radius, shadow, space, useTheme } from "@/theme";
+import { CountUp } from "./count-up";
 import { haptic, Icon, Img, Tap, Txt } from "./ui";
 
 /** What the mascot says, in turn, each time it is tapped; the Chinese is spoken aloud. */
@@ -143,9 +144,7 @@ export function StatsCard({ stats }: { stats: { n: string; k: string; ios: strin
       {stats.map((s, i) => (
         <View key={s.k} style={{ flex: 1, alignItems: "center", gap: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: c.line }}>
           <Icon ios={s.ios as never} md={s.md as never} size={20} color={c.seal} />
-          <Txt v="num" style={{ fontSize: 22, lineHeight: 26 }}>
-            {s.n}
-          </Txt>
+          <CountUp text={s.n} v="num" style={{ fontSize: 22, lineHeight: 26 }} />
           <Txt v="caption" muted>
             {t(s.k)}
           </Txt>

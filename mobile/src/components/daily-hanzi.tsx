@@ -2,11 +2,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Speech from "expo-speech";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, useColorScheme, View } from "react-native";
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from "react-native-reanimated";
-import Svg, { Line } from "react-native-svg";
+
+import { AccessibilityInfo, Pressable, useColorScheme, View } from "react-native";
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, ZoomIn } from "react-native-reanimated";
+import Svg, { G, Line, Path } from "react-native-svg";
 
 import { useGame } from "@/lib/game";
+import { loadChar, type CharData } from "@/lib/strokes";
 import { useI18n } from "@/lib/i18n";
 import { dayNumber, meaningOf, wordFor, wordNumber } from "@/lib/words";
 import { hanziSerif, night, shadow, useTheme } from "@/theme";
@@ -56,7 +58,7 @@ export function DailyHanzi() {
   const turn = () => {
     const next = !back;
     setBack(next);
-    flip.set(withTiming(next ? 1 : 0, { duration: 500, easing: Easing.inOut(Easing.cubic) }));
+    flip.set(withSpring(next ? 1 : 0, { damping: 18, stiffness: 120, mass: 1, overshootClamping: true }));
     haptic.soft();
     if (next && word) {
       speakChinese(word.hanzi);
@@ -129,9 +131,7 @@ export function DailyHanzi() {
         <Animated.View style={[face, { backgroundColor: dark ? night.bg : c.card, borderWidth: 1, borderColor: dark ? night.line : c.line, justifyContent: "space-between" }, rear]} pointerEvents={back ? "auto" : "none"}>
           <Pressable onPress={turn} accessibilityRole="button" accessibilityLabel={t("a_daily_q")} style={{ position: "absolute", inset: 0 }} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }} pointerEvents="none">
-            <Txt style={{ fontSize: chars.length > 2 ? 50 : 64, lineHeight: chars.length > 2 ? 62 : 78, fontWeight: "900", fontFamily: hanziSerif }} color={dark ? "#fff" : c.ink}>
-              {word.hanzi}
-            </Txt>
+            <StrokeWord chars={chars} play={back} size={chars.length > 2 ? 50 : 66} color={dark ? "#fff" : c.ink} />
             <View style={{ flex: 1, gap: 4 }}>
               <Txt color={dark ? night.redHi : c.seal} style={{ fontSize: 24, lineHeight: 30, fontWeight: "800" }}>
                 {word.pinyin}
@@ -165,6 +165,72 @@ export function DailyHanzi() {
           </View>
         </Animated.View>
       </View>
+    </View>
+  );
+}
+
+/**
+ * The word drawn stroke by stroke (stroke data as in the writing game) each time the
+ * card turns to its back; until the data is in, or with Reduce Motion, plain text.
+ */
+function StrokeWord({ chars, play, size, color }: { chars: string[]; play: boolean; size: number; color: string }) {
+  const c = useTheme();
+  const [data, setData] = useState<(CharData | null)[] | null>(null);
+  const [shown, setShown] = useState(0);
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduce);
+    let live = true;
+    void Promise.all(chars.map((ch) => loadChar(ch).catch(() => null))).then((d) => live && setData(d));
+    return () => {
+      live = false;
+    };
+  }, [chars.join("")]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const total = data?.reduce((a, d) => a + (d?.strokes.length ?? 0), 0) ?? 0;
+  useEffect(() => {
+    if (!play || !total || reduce) return;
+    let i = 0;
+    let id: ReturnType<typeof setInterval> | undefined;
+    const tick = () => {
+      setShown(i);
+      i += 1;
+      if (i > total && id) clearInterval(id);
+    };
+    const first = setTimeout(tick, 0);
+    id = setInterval(tick, 180);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, [play, total, reduce]);
+
+  if (!data || data.some((d) => !d)) {
+    return (
+      <Txt style={{ fontSize: size * 0.97, lineHeight: size * 1.18, fontWeight: "900", fontFamily: hanziSerif }} color={color}>
+        {chars.join("")}
+      </Txt>
+    );
+  }
+  const drawn = reduce ? total : shown;
+  // Where each character's strokes start in the running count.
+  const starts = data.map((_, k) => data.slice(0, k).reduce((a, d) => a + (d?.strokes.length ?? 0), 0));
+  return (
+    <View style={{ flexDirection: "row" }} accessibilityLabel={chars.join("")}>
+      {data.map((d, k) => {
+        const start = starts[k];
+        return (
+          <Svg key={k} width={size} height={size} viewBox="0 0 1024 1024">
+            <G transform="translate(0, 900) scale(1, -1)">
+              {d!.strokes.map((p, i) => {
+                const n = start + i;
+                // Drawn strokes in ink; the one just drawn in seal red.
+                return n < drawn ? <Path key={i} d={p} fill={n === drawn - 1 && drawn < total ? c.seal : color} /> : <Path key={i} d={p} fill={color} opacity={0.08} />;
+              })}
+            </G>
+          </Svg>
+        );
+      })}
     </View>
   );
 }

@@ -9,7 +9,6 @@ export const remindersSupported = Platform.OS !== "web";
 
 const KIND = "daily-hanzi";
 const DAYS_AHEAD = 10;
-const HOUR = 9;
 
 if (remindersSupported) {
   Notifications.setNotificationHandler({
@@ -40,11 +39,12 @@ async function clearDaily() {
 }
 
 /**
- * One notification per morning at 09:00 for the next days, each with that day's
+ * One notification a day at the chosen time (09:00 unless set) for the next days, each with that day's
  * word, so the text matches the card on Home. Re-run on every app start to keep
  * the queue topped up (a repeating trigger could only repeat one word).
  */
-export async function scheduleDailyHanzi(lang: "mn" | "en") {
+export async function scheduleDailyHanzi(lang: "mn" | "en", at = "09:00") {
+  const [HOUR, MIN] = at.split(":").map((x) => Number(x) || 0);
   if (!remindersSupported) return;
   await clearDaily();
   if (Platform.OS === "android") {
@@ -56,7 +56,7 @@ export async function scheduleDailyHanzi(lang: "mn" | "en") {
   }
   const now = new Date();
   for (let i = 0; i < DAYS_AHEAD; i++) {
-    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, HOUR, 0, 0);
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, HOUR, MIN, 0);
     if (at <= now) continue;
     const w = wordFor(at);
     if (!w) continue;

@@ -15,6 +15,10 @@ type Prefs = {
   theme: ThemeMode;
   /** Inbox items already seen (ids from lib/inbox). */
   seen: string[];
+  /** Daily goal in minutes, picked during onboarding. */
+  goal: number;
+  /** Reminder time, "HH:MM". */
+  remindAt: string;
 };
 
 type Ctx = Prefs & {
@@ -23,10 +27,11 @@ type Ctx = Prefs & {
   setReminder: (on: boolean) => void;
   setTheme: (m: ThemeMode) => void;
   markSeen: (ids: string[]) => void;
+  setPlan: (p: { goal?: number; remindAt?: string }) => void;
 };
 
 const KEY = "hanz-prefs-v1";
-const DEFAULTS: Prefs = { onboarded: null, level: null, reminder: false, theme: "system", seen: [] };
+const DEFAULTS: Prefs = { onboarded: null, level: null, reminder: false, theme: "system", seen: [], goal: 10, remindAt: "09:00" };
 const PrefsCtx = createContext<Ctx | null>(null);
 
 /** Native only: web's Appearance has no override, so the browser's setting rules there. */
@@ -82,6 +87,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       finishOnboarding: () => save({ onboarded: true }),
       setLevel: (n) => save({ level: n, onboarded: true }),
       setReminder: (on) => save({ reminder: on }),
+      setPlan: (p) => save(p),
       setTheme: (m) => {
         applyTheme(m);
         save({ theme: m });

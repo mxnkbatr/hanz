@@ -23,7 +23,7 @@ function Nav() {
   const c = useTheme();
   const dark = useColorScheme() === "dark";
   const base = dark ? DarkTheme : DefaultTheme;
-  const { onboarded, reminder } = usePrefs();
+  const { onboarded, reminder, remindAt } = usePrefs();
   const { lang } = useI18n();
 
   // Content paints from built-in data or the disk cache, so there is nothing to wait for.
@@ -31,10 +31,10 @@ function Nav() {
     void SplashScreen.hideAsync();
   }, []);
 
-  // Keep the next mornings' reminders queued (and in the current language).
+  // Keep the next days' reminders queued (in the current language, at the chosen time).
   useEffect(() => {
-    if (reminder) void scheduleDailyHanzi(lang);
-  }, [reminder, lang]);
+    if (reminder) void scheduleDailyHanzi(lang, remindAt);
+  }, [reminder, lang, remindAt]);
 
   useEffect(() => onNotificationOpen((url) => router.navigate(url as never)), []);
 
@@ -64,8 +64,8 @@ function Nav() {
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="course/[id]" />
-        <Stack.Screen name="news/[id]" />
+        <Stack.Screen name="course/[id]" options={{ animation: "slide_from_right", gestureEnabled: true }} />
+        <Stack.Screen name="news/[id]" options={{ animation: "slide_from_right", gestureEnabled: true }} />
         <Stack.Screen name="welcome" options={{ presentation: "fullScreenModal", gestureEnabled: false, animation: "fade" }} />
         <Stack.Screen name="quiz" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
         <Stack.Screen name="game/[id]" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
@@ -94,7 +94,7 @@ function Nav() {
             contentStyle: { backgroundColor: c.bg },
           }}
         />
-        <Stack.Screen name="notifications" options={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false, animation: "slide_from_right", gestureEnabled: true, contentStyle: { backgroundColor: c.bg } }} />
         <Stack.Screen
           name="sign-in"
           options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { coursePlans, durationLabel, LEVEL_GLYPH, LEVEL_TINT, useCourseText } from "@/components/course";
 import { ParallaxDetail } from "@/components/detail";
+import { CountUp } from "@/components/count-up";
 import { haptic, Icon, Img, Tap, Txt } from "@/components/ui";
 import { useContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
@@ -208,9 +209,7 @@ export default function CourseDetail() {
         <Animated.View entering={enter(0)} style={[card, { flexDirection: "row", paddingVertical: 16 }]}>
           {stats.map((s, i) => (
             <View key={s.k} style={{ flex: 1, alignItems: "center", gap: 2, paddingHorizontal: 6, borderLeftWidth: i ? 1 : 0, borderLeftColor: c.line }}>
-              <Txt color={c.seal} style={{ fontSize: 20, lineHeight: 26, fontWeight: "900" }} numberOfLines={1} adjustsFontSizeToFit>
-                {s.n}
-              </Txt>
+              <CountUp text={s.n} color={c.seal} style={{ fontSize: 20, lineHeight: 26, fontWeight: "900" }} numberOfLines={1} adjustsFontSizeToFit />
               <Txt v="caption" muted numberOfLines={1}>
                 {s.k}
               </Txt>

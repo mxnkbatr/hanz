@@ -1,8 +1,8 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { ScrollView, useColorScheme, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, ScrollView, useColorScheme, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
 import { CHEST_XP, STAGES, useGame, WORLDS, type Stage, type WorldId } from "@/lib/game";
@@ -10,6 +10,7 @@ import { useContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { hanziSerif, night, useTheme } from "@/theme";
+import { CHEST_LOTTIE, ChestLottie } from "./chest-lottie";
 import { openCourse } from "./course";
 import { haptic, Icon, Tap, Txt } from "./ui";
 
@@ -83,6 +84,26 @@ function Node({ item, state, stars, onPress }: { item: Item & { kind: "stage" | 
     if (state === "current") pulse.set(withRepeat(withSequence(withTiming(1.12, { duration: 800 }), withTiming(1, { duration: 800 })), -1));
   }, [state, pulse]);
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const press = useSharedValue(0);
+  // Chest opening: a wobble, a pop and a burst of gold light.
+  const wob = useSharedValue(0);
+  const burst = useSharedValue(0);
+  const was = useRef(state);
+  const [opened, setOpened] = useState(0);
+  useEffect(() => {
+    if (item.kind === "chest" && was.current === "current" && state === "done") {
+      wob.set(withSequence(withTiming(-12, { duration: 70 }), withTiming(12, { duration: 70 }), withTiming(-10, { duration: 70 }), withTiming(10, { duration: 70 }), withSpring(0, { damping: 6 })));
+      setOpened((k) => k + 1);
+      if (!CHEST_LOTTIE) {
+        burst.set(0);
+        burst.set(withDelay(280, withTiming(1, { duration: 700 })));
+      }
+    }
+    was.current = state;
+  }, [state, item.kind, wob, burst]);
+  const wobble = useAnimatedStyle(() => ({ transform: [{ rotate: `${wob.value}deg` }, { scale: 1 + Math.max(0, burst.value < 0.3 ? burst.value : 0.3 - (burst.value - 0.3) / 2.3) }] }));
+  const rays = useAnimatedStyle(() => ({ opacity: burst.value > 0 && burst.value < 1 ? 1 - burst.value : 0, transform: [{ scale: 0.6 + burst.value * 1.4 }, { rotate: `${burst.value * 60}deg` }] }));
+  const sink = useAnimatedStyle(() => ({ transform: [{ translateY: press.value * 4 }] }));
   const ring = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }], opacity: 1.6 - pulse.value }));
   const shake = () => x.set(withSequence(withTiming(-8, { duration: 50 }), withTiming(8, { duration: 50 }), withTiming(-6, { duration: 50 }), withTiming(6, { duration: 50 }), withTiming(0, { duration: 50 })));
 
@@ -106,16 +127,26 @@ function Node({ item, state, stars, onPress }: { item: Item & { kind: "stage" | 
   return (
     <Animated.View style={[{ alignItems: "center", justifyContent: "center", width: 120, height: 110 }, shakeStyle]}>
       {state === "current" && !chest ? <Animated.View style={[{ position: "absolute", width: 110, height: 110, borderRadius: 55, backgroundColor: c.sealSoft }, ring]} /> : null}
-      <Tap
+      {chest ? <ChestLottie play={opened} size={160} /> : null}
+      {chest ? (
+        <Animated.View pointerEvents="none" style={[{ position: "absolute", width: 120, height: 120, alignItems: "center", justifyContent: "center" }, rays]}>
+          {Array.from({ length: 8 }, (_, i) => (
+            <View key={i} style={{ position: "absolute", width: 8, height: 120, borderRadius: 4, backgroundColor: "#FFD35C", transform: [{ rotate: `${i * 22.5}deg` }] }} />
+          ))}
+        </Animated.View>
+      ) : null}
+      {/* Pressed, the button sinks 4px onto its edge. */}
+      <Animated.View style={wobble}>
+      <Pressable
+        onPressIn={() => press.set(withTiming(1, { duration: 80 }))}
+        onPressOut={() => press.set(withSpring(0, { damping: 12, stiffness: 300 }))}
         onPress={() => onPress(shake)}
-        hapticOff
-        scaleTo={0.92}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ disabled: state === "locked" }}
         style={{ width: W, height: H + 7, borderRadius: exam ? 22 : H, backgroundColor: edge, opacity: chest && state === "done" ? 0.55 : 1 }}
       >
-        <View style={{ width: W, height: H, borderRadius: exam ? 22 : H, backgroundColor: fill, alignItems: "center", justifyContent: "center" }}>
+        <Animated.View style={[{ width: W, height: H, borderRadius: exam ? 22 : H, backgroundColor: fill, alignItems: "center", justifyContent: "center" }, sink]}>
           {chest ? (
             <Icon ios="archivebox.fill" md="inventory_2" size={26} color="#fff" />
           ) : exam ? (
@@ -129,8 +160,9 @@ function Node({ item, state, stars, onPress }: { item: Item & { kind: "stage" | 
           ) : (
             <Icon ios="star.fill" md="star" size={28} color="#fff" />
           )}
-        </View>
-      </Tap>
+        </Animated.View>
+      </Pressable>
+      </Animated.View>
     </Animated.View>
   );
 }

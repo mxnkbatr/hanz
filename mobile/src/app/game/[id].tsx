@@ -6,6 +6,7 @@ import Animated, { FadeIn, FadeInDown, FadeInRight, ZoomIn } from "react-native-
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnswerButton, ComboBadge, Confetti, FloatPoints, GameTopBar, Hearts, leave, PromptCard, StarRow, TimerBar, useCountUp, type AnswerState } from "@/components/game-ui";
+import { ProgressRing } from "@/components/progress";
 import { StampBurst } from "@/components/stamp";
 import { Button, haptic, Icon, Txt } from "@/components/ui";
 import {
@@ -269,13 +270,22 @@ function StageResult({
   const shownScore = useCountUp(score);
   const shownXp = useCountUp(result?.xp ?? 0, 1200);
   const next = STAGES[stageWorld][stageIndex + 1];
+  const { xp } = useGame();
+  const lv = levelFromXp(xp);
+  const ring = result?.levelUp ? 1 : lv.into / lv.need;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.lg, paddingHorizontal: space.xl }}>
       {won ? <Confetti /> : null}
+      {won && result?.xp ? <FloatPoints text={`+${result.xp} XP`} id={1} color="#F59E0B" delay={500} /> : null}
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: space.lg }}>
-        <Animated.View entering={ZoomIn.springify().damping(10)} style={{ width: 150, height: 150, borderRadius: 75, overflow: "hidden", backgroundColor: won ? c.sealSoft : c.cardAlt }}>
-          <Image source={MASCOT} style={{ width: 150, height: 150, opacity: won ? 1 : 0.6 }} contentFit="cover" contentPosition={{ top: "0%", left: "50%" }} />
+        <Animated.View entering={ZoomIn.springify().damping(10)}>
+          {/* The ring fills up to where the new XP leaves this level. */}
+          <ProgressRing value={won ? ring : 0} size={170} stroke={7} color="#F59E0B" track={c.cardAlt}>
+            <View style={{ width: 150, height: 150, borderRadius: 75, overflow: "hidden", backgroundColor: won ? c.sealSoft : c.cardAlt }}>
+              <Image source={MASCOT} style={{ width: 150, height: 150, opacity: won ? 1 : 0.6 }} contentFit="cover" contentPosition={{ top: "0%", left: "50%" }} />
+            </View>
+          </ProgressRing>
         </Animated.View>
         <Animated.View entering={FadeIn.delay(150)} style={{ alignItems: "center", gap: 4 }}>
           <Txt v="label" muted>
