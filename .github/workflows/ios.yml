@@ -86,14 +86,21 @@ jobs:
       # (Apple Distribution + App Store profile) through the API key.
       - name: Archive
         run: |
+          NODE_PATH="$(command -v node)"
+          printf 'export NODE_BINARY=%q\nexport PATH=%q:"$PATH"\n' "$NODE_PATH" "$(dirname "$NODE_PATH")" > ios/.xcode.env.local
           set -o pipefail
-          xcodebuild archive \
+          if ! xcodebuild archive \
             -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/app.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            | tail -n 200
+            > "$RUNNER_TEMP/archive.log" 2>&1; then
+            grep -n -E "(error:|ERROR|ARCHIVE FAILED|Build ExpoWidgets|PhaseScriptExecution|Command PhaseScriptExecution failed)" "$RUNNER_TEMP/archive.log" | tail -n 120 || true
+            tail -n 120 "$RUNNER_TEMP/archive.log"
+            exit 1
+          fi
+          tail -n 100 "$RUNNER_TEMP/archive.log"
 
       - name: Export .ipa
         run: |
@@ -125,18 +132,123 @@ jobs:
 
       - name: Upload to TestFlight
         if: env.UPLOAD == 'true'
-        run: |
-          sed 's|<string>export</string>|<string>upload</string>|' \
-            "$RUNNER_TEMP/export.plist" > "$RUNNER_TEMP/upload.plist"
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/app.xcarchive" \
-            -exportPath "$RUNNER_TEMP/upload" \
-            -exportOptionsPlist "$RUNNER_TEMP/upload.plist" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
-            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
-            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+        run: 
 
-      - name: Remove the key
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/asc"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
