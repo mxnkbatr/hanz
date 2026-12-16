@@ -6,7 +6,7 @@ import { useAuth } from "../lib/AuthContext";
 import { useI18n } from "../i18n/I18nContext";
 import { hapticLight } from "../lib/native";
 import { ease } from "../lib/motion";
-import { authEmailFor, isEmailLike, normalizePhone } from "../lib/phoneAuth";
+import { authEmailFor, isEmailLike } from "../lib/phoneAuth";
 
 type Mode = "login" | "signup";
 
@@ -43,11 +43,11 @@ export function Auth() {
     e.preventDefault();
     setError("");
     setInfo("");
-    // Sign-up is by phone number; sign-in takes a phone number or (staff) an email.
+    // Sign-up and sign-in both take a phone number or an email (Gmail etc.).
     const id = email.trim();
-    const authEmail = mode === "signup" ? (normalizePhone(id) ? authEmailFor(id) : "") : authEmailFor(id);
+    const authEmail = authEmailFor(id);
     if (!authEmail) {
-      setError(mode === "signup" ? t("au_err_phone") : t("au_err_id"));
+      setError(isEmailLike(id) || /[a-z]/i.test(id) ? t("au_err_id") : t("au_err_phone"));
       return;
     }
     if (password.length < 6) {
@@ -158,21 +158,21 @@ export function Auth() {
 
                 <form className="au-form" onSubmit={onSubmit} noValidate>
                   <label className="au-field">
-                    <span>{mode === "signup" ? t("au_id_signup") : t("au_id_login")}</span>
+                    <span>{t("au_id_login")}</span>
                     <div className="au-input">
                       <svg viewBox="0 0 24 24" aria-hidden>
                         <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
                         <path d="M10.5 18.5h3" />
                       </svg>
                       <input
-                        type={mode === "signup" ? "tel" : "text"}
-                        autoComplete={mode === "signup" ? "tel-national" : "username"}
-                        inputMode={mode === "signup" ? "tel" : "text"}
+                        type="text"
+                        autoComplete="username"
+                        inputMode="email"
                         autoCapitalize="none"
                         spellCheck={false}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder={mode === "signup" ? t("au_id_ph") : `${t("au_id_ph")} / name@email.com`}
+                        placeholder={`${t("au_id_ph")} / name@gmail.com`}
                         maxLength={120}
                         required
                       />

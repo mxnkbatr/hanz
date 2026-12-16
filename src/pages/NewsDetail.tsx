@@ -11,6 +11,20 @@ import { toDateTime } from "../lib/date";
 import { PhotoGlow } from "../components/PhotoGlow";
 import { ShareButton } from "../components/ShareButton";
 
+/** Turns `[label](https://…)` in a paragraph into links. Plain text stays text. */
+function ArticleText({ text }: { text: string }) {
+  const parts = text.split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g);
+  return parts.map((part, i) => {
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+    if (!link) return part;
+    return (
+      <a key={i} href={link[2]} target="_blank" rel="noreferrer">
+        {link[1]}
+      </a>
+    );
+  });
+}
+
 export function NewsDetail() {
   const { id = "" } = useParams();
   const { t, lang } = useI18n();
@@ -66,7 +80,9 @@ export function NewsDetail() {
               {excerpt ? <p className="app-sub desk-article-lead">{excerpt}</p> : null}
               <div className="desk-article-copy">
                 {paragraphs.map((p) => (
-                  <p key={p.slice(0, 28)}>{p}</p>
+                  <p key={p.slice(0, 40)}>
+                    <ArticleText text={p} />
+                  </p>
                 ))}
               </div>
             </div>

@@ -494,3 +494,24 @@
     backdrop-filter: none !important;
   }
 }
+
+/* Notice: built-in items not yet copied into the database */
+.admin-import {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px !important;
+  border-color: rgba(255, 159, 10, 0.45) !important;
+  background: linear-gradient(160deg, rgba(255, 159, 10, 0.14), rgba(255, 159, 10, 0.04)) !important;
+}
+.admin-import strong {
+  font-size: 1rem;
+}
+.admin-import p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--a-muted);
+}
+.admin-import .admin-btn {
+  justify-self: start;
+}

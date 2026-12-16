@@ -34,7 +34,7 @@ export const anketCopy = {
     ak_occ_other_ph: "Таны ажил",
 
     ak_q_emergency: "Яаралтай үед холбогдох хүн",
-    ak_q_emergency_hint: "2 хүний дугаар, таны хэн болох. Хоёр дахь нь заавал биш.",
+    ak_q_emergency_hint: "2 хүний утасны дугаар, таны хэн болохыг бичнэ үү. Хоёр дахь хүн заавал биш.",
     ak_em_phone: "Утас",
     ak_em_relation: "Таны хэн болох",
     ak_em_relation_ph: "Ээж, аав, ах…",

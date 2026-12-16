@@ -40,13 +40,13 @@ const mn: Dict = {
   hero_headline: "Ханзыг\nХанзаас",
   hero_cta_news: "Бүртгүүлэх",
   hero_cta_uni: "Хятадад сурах",
-  home_news: "Зөвлөгөө & блог",
+  home_news: "Зөвлөгөө ба блог",
   home_shop: "Онцлох бараа",
   see_all: "Бүгд",
   shop_link: "Дэлгүүр",
   uni_title: "Хятадад сурах",
   uni_more: "Дэлгэрэнгүй",
-  shop_panel: "Юм мээрэн & хэрэгсэл",
+  shop_panel: "Юм мээрэн ба сургалтын хэрэгсэл",
   view: "Үзэх",
   news_title: "Зөвлөгөө · блог",
   news_lead:
@@ -58,11 +58,11 @@ const mn: Dict = {
     "БНХАУ-ын 300+ их сургууль, 70+ коллеж — хэлний бэлтгэлээс докторын зэрэг хүртэл.",
   free_consult: "Үнэгүй зөвлөгөө",
   shop_page: "Дэлгүүр",
-  shop_lead: "Юм мээрэн шаазан & сургалтын хэрэгсэл.",
+  shop_lead: "Юм мээрэн шаазан ба сургалтын хэрэгсэл.",
   shop_store: "bumtankhanz.mn дэлгүүр рүү",
   china: "Хятад",
   poland: "Польш",
-  china_title: "БНХАУ-ын хэлний бэлтгэл & тэтгэлэг",
+  china_title: "БНХАУ-д хэлний бэлтгэл ба тэтгэлэг",
   china_desc:
     "4 том хотын хэлний бэлтгэл, тэтгэлэгт хөтөлбөр — зуучлал, зөвлөгөө.",
   poland_title: "Think Poland хамтрагч",
@@ -74,7 +74,7 @@ const mn: Dict = {
   p4: "Элсэлтийн материал",
   p5: "Байр, даатгал",
   p6: "Erasmus+ боломж",
-  tag_study: "Гадаад суралцах",
+  tag_study: "Гадаадад суралцах",
   tag_course: "Сургалт",
   tag_academy: "Академи",
   tag_shop: "Дэлгүүр",
@@ -90,6 +90,10 @@ const mn: Dict = {
   news4_t: "Хүүхдээ Хятадад сургахаас өмнө бодох 3 зүйл",
   news4_e:
     "Сургалтын систем, олон улсын орчин, амьдралын хэв маягт дасан зохицох.",
+  news5_t:
+    "Нанжиний NUAA-д суурь хөтөлбөрөөр элсэхэд CSCA оноог урьдчилан өгөх шаардлагагүй",
+  news5_e:
+    "2027 оны 3-р сарын суурь хөтөлбөрт CSCA оноогүй өргөдөл гаргаж болно. Бакалаврт үргэлжлүүлэхийн тулд хөтөлбөрөө дүүргэж, математикийн хангалттай оноо авах хэрэгтэй.",
   prod1: "Юм мээрэн — аяга тавагны сет",
   prod2: "Юм мээрэн — 4 ширхэгийн сет",
   prod3: "HSK үгийн сангийн дэвтэр",
@@ -100,7 +104,7 @@ const mn: Dict = {
   unit_book: "Сурах бичиг",
   unit_drill: "Дасгал",
   tag_brand: "Брэнд",
-  tag_best: "Бестселлер",
+  tag_best: "Их борлуулалттай",
   lang: "Хэл",
   skip_content: "Үндсэн агуулга руу очих",
   footer_tag: "Хятад хэл · HSK · HSKK · CSCA · Тэтгэлэг · Орчуулга · Аялал",
@@ -108,7 +112,7 @@ const mn: Dict = {
   footer_links: "Холбоос",
   footer_since: "Үүсгэн байгуулагдсан",
   not_found_title: "Хуудас олдсонгүй",
-  not_found_lead: "Таны хайсан хаяг байхгүй эсвэл зөөсөн байна.",
+  not_found_lead: "Таны хайсан хуудас байхгүй эсвэл өөр хаяг руу шилжсэн байна.",
   not_found_home: "Нүүр рүү буцах",
   meta_title: "Ханз Академи · Hanz Academy Mongolia",
   meta_desc:
@@ -362,7 +366,11 @@ const en: Dict = {
     "Both have advantages — it depends on your goals, timeline, and experience.",
   news4_t: "3 things to consider before sending kids to China",
   news4_e:
-    "Education system, international environment, and adapting to daily life.",
+    "The education system, the international environment, and adapting to daily life.",
+  news5_t:
+    "NUAA foundation applicants do not need a CSCA score in advance",
+  news5_e:
+    "You may apply to the March 2027 foundation term without a CSCA score. Continuing into the bachelor’s programme still requires finishing the term and a qualifying CSCA mathematics score.",
   prod1: "Yum Meeren — cup & plate set",
   prod2: "Yum Meeren — 4-piece set",
   prod3: "HSK vocabulary workbook",
@@ -630,6 +638,9 @@ const zh: Dict = {
   news3_e: "各有优势 — 取决于目标、时间和经验。",
   news4_t: "送孩子赴华前要想的 3 件事",
   news4_e: "教育体系、国际环境，以及生活适应。",
+  news5_t: "申请南京航空航天大学预科，提交时不必预先提供 CSCA 成绩",
+  news5_e:
+    "2027 年 3 月预科可在没有 CSCA 成绩时申请。进入本科仍须完成预科，并取得符合要求的 CSCA 数学成绩。",
   prod1: "Yum Meeren — 杯盘套装",
   prod2: "Yum Meeren — 四件套",
   prod3: "HSK 词汇练习本",
