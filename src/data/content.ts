@@ -540,6 +540,16 @@ export const branchesMeta = [
 
 export const newsIds = [
   {
+    id: "cgs-2027",
+    date: "2026.12.16",
+    tagKey: "tag_study" as const,
+    titleKey: "news6_t",
+    excerptKey: "news6_e",
+    bodyKey: "news6_b",
+    image: "/images/news-scholarship.webp",
+    href: "https://mn.china-embassy.gov.cn/eng/zytz/202612/t20261201_12070787.htm",
+  },
+  {
     id: "nuaa-csca",
     date: "2026.12.16",
     tagKey: "tag_study" as const,
