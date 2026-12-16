@@ -94,6 +94,9 @@ const mn: Dict = {
     "Нанжиний NUAA-д суурь хөтөлбөрөөр элсэхэд CSCA оноог урьдчилан өгөх шаардлагагүй",
   news5_e:
     "2027 оны 3-р сарын суурь хөтөлбөрт CSCA оноогүй өргөдөл гаргаж болно. Бакалаврт үргэлжлүүлэхийн тулд хөтөлбөрөө дүүргэж, математикийн хангалттай оноо авах хэрэгтэй.",
+  news6_t: "БНХАУ-ын Засгийн газрын 2027–2028 оны тэтгэлгийн бүртгэл эхэллээ",
+  news6_e:
+    "Монгол Улсын иргэд 2027 оны 2-р сарын 1 хүртэл цахимаар бүртгүүлнэ. Шинээр бакалаврт суралцах 39 оюутны квот зарласан бөгөөд бакалаврын хүсэлт гаргагчид CSCA шалгалтын оноо өгөх шаардлагатай.",
   prod1: "Юм мээрэн — аяга тавагны сет",
   prod2: "Юм мээрэн — 4 ширхэгийн сет",
   prod3: "HSK үгийн сангийн дэвтэр",
@@ -371,6 +374,9 @@ const en: Dict = {
     "NUAA foundation applicants do not need a CSCA score in advance",
   news5_e:
     "You may apply to the March 2027 foundation term without a CSCA score. Continuing into the bachelor’s programme still requires finishing the term and a qualifying CSCA mathematics score.",
+  news6_t: "Applications open for the 2027–2028 Chinese Government Scholarship",
+  news6_e:
+    "Mongolian citizens can apply online until 1 February 2027. There are 39 quotas for new undergraduates, and bachelor’s applicants must submit a CSCA score.",
   prod1: "Yum Meeren — cup & plate set",
   prod2: "Yum Meeren — 4-piece set",
   prod3: "HSK vocabulary workbook",
@@ -641,6 +647,9 @@ const zh: Dict = {
   news5_t: "申请南京航空航天大学预科，提交时不必预先提供 CSCA 成绩",
   news5_e:
     "2027 年 3 月预科可在没有 CSCA 成绩时申请。进入本科仍须完成预科，并取得符合要求的 CSCA 数学成绩。",
+  news6_t: "2027–2028 学年中国政府奖学金（蒙古国）开始报名",
+  news6_e:
+    "蒙古国公民可在 2027 年 2 月 1 日前在线申请。本科新生名额为 39 个，本科申请人须提交 CSCA 成绩。",
   prod1: "Yum Meeren — 杯盘套装",
   prod2: "Yum Meeren — 四件套",
   prod3: "HSK 词汇练习本",
