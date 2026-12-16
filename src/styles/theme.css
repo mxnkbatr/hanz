@@ -383,6 +383,12 @@
   max-width: 68ch;
 }
 
+.app-shell .desk-article-copy a {
+  color: var(--seal);
+  font-weight: 650;
+  text-underline-offset: 0.16em;
+}
+
 .app-shell .course-detail-block,
 .app-shell .app-ios-group,
 .app-shell .uni-enroll {

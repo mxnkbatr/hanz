@@ -540,6 +540,17 @@ export const branchesMeta = [
 
 export const newsIds = [
   {
+    id: "nuaa-csca",
+    date: "2026.12.16",
+    tagKey: "tag_study" as const,
+    titleKey: "news5_t",
+    excerptKey: "news5_e",
+    bodyKey: "news5_b",
+    image:
+      "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=72",
+    href: "https://ciee.nuaa.edu.cn/programs/pre-business-foundation-program",
+  },
+  {
     id: "tips",
     date: "2026.03.01",
     tagKey: "tag_course" as const,
