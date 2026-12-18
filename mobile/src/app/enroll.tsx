@@ -157,7 +157,6 @@ export default function Enroll() {
   const [phone, setPhone] = useState(accountPhone);
   const [errors, setErrors] = useState<{ name?: string; phone?: string; form?: string }>({});
   const [phase, setPhase] = useState<"form" | "sending" | "done">("form");
-  const [sentId, setSentId] = useState("");
   const phoneOk = !!normalizePhone(phone);
 
   const choose = (l: string) => {
@@ -186,7 +185,7 @@ export default function Enroll() {
     ]
       .filter(Boolean)
       .join("\n");
-    // Our own id, so the payment step can find this row (guests can't read it back).
+    // Our own id: guests can't read the row back after inserting it.
     const id = Crypto.randomUUID();
     const base = { id, name: name.trim(), phone: ph, kind: "course", interest: "intensive", child_age: null, message };
     let { error } = await supabase
@@ -203,7 +202,6 @@ export default function Enroll() {
     haptic.success();
     // Ask once, at the moment it obviously helps: "we'll tell you when it's confirmed".
     if (session) void ensurePermission().then((ok) => ok && registerPush());
-    setSentId(id);
     setPhase("done");
   }
 
@@ -260,13 +258,6 @@ export default function Enroll() {
               {t("e_first_lesson")}
             </Txt>
           </Tap>
-          {plan?.amount ? (
-            <Tap onPress={() => router.replace({ pathname: "/pay", params: { id: sentId } })} accessibilityRole="button" style={{ height: 50, borderRadius: 18, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.6)", alignItems: "center", justifyContent: "center" }}>
-              <Txt v="small" color="#fff" style={{ fontWeight: "800" }}>
-                {t("e_pay_now").replace("{p}", formatPrice(plan.amount))}
-              </Txt>
-            </Tap>
-          ) : null}
           <Tap onPress={() => router.dismissTo("/")} accessibilityRole="button" style={{ height: 44, alignItems: "center", justifyContent: "center" }}>
             <Txt v="small" color="#fff" style={{ fontWeight: "800" }}>
               {t("e_home")}
@@ -287,7 +278,7 @@ export default function Enroll() {
         {/* Title */}
         <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Txt style={{ fontSize: 30, lineHeight: 36, fontWeight: "900", letterSpacing: -0.5 }}>{t("a_enroll")}</Txt>
+            <Txt style={{ fontSize: 30, lineHeight: 36, fontWeight: "900", letterSpacing: -0.5 }}>{t("cd_request")}</Txt>
             <Txt v="body" muted style={{ fontWeight: "700" }}>
               {t("e_sub")}
             </Txt>

@@ -84,16 +84,6 @@ function Nav() {
             contentStyle: { backgroundColor: c.bg },
           }}
         />
-        <Stack.Screen
-          name="pay"
-          options={{
-            presentation: "formSheet",
-            sheetAllowedDetents: [0.9, 1],
-            sheetGrabberVisible: true,
-            sheetCornerRadius: 28,
-            contentStyle: { backgroundColor: c.bg },
-          }}
-        />
         <Stack.Screen name="notifications" options={{ headerShown: false, animation: "slide_from_right", gestureEnabled: true, contentStyle: { backgroundColor: c.bg } }} />
         <Stack.Screen
           name="sign-in"

@@ -8,15 +8,13 @@ import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/shared";
 import { radius, space, useTheme } from "@/theme";
 import { EmptyState } from "./empty";
-import { Tap, Txt } from "./ui";
+import { Txt } from "./ui";
 
 type Row = { id: string; created_at: string; hsk_level: string | null; plan: string | null; plan_price: number | null; status: string };
 
-const OPEN = new Set(["new", "contacted", "placed"]);
-
 /**
- * The signed-in user's enrolments with their status, and a Pay button while one
- * is unpaid. Needs supabase/enrollments-user.sql; until that has run the query
+ * The signed-in user's enrolment requests with their status. The app takes no
+ * payments (App Store guideline 3.1.1). Needs supabase/enrollments-user.sql; until that has run the query
  * fails quietly and the section simply doesn't show.
  */
 export function MyEnrollments() {
@@ -78,13 +76,6 @@ export function MyEnrollments() {
                   </Txt>
                 </View>
               </View>
-              {r.plan_price && OPEN.has(r.status) ? (
-                <Tap onPress={() => router.push({ pathname: "/pay", params: { id: r.id } })} style={{ paddingHorizontal: 14, height: 34, justifyContent: "center", borderRadius: radius.pill, backgroundColor: c.seal }}>
-                  <Txt v="small" color="#fff" style={{ fontWeight: "800" }}>
-                    {t("e_pay")}
-                  </Txt>
-                </Tap>
-              ) : null}
             </View>
           ))
         )}

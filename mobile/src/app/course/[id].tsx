@@ -198,7 +198,7 @@ export default function CourseDetail() {
             style={[{ flex: 1.4, height: 54, borderRadius: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 10, backgroundColor: full ? c.cardAlt : c.seal }, full ? null : shadow(c.seal, 10, 22, 0.35)]}
           >
             <Txt v="h3" color={full ? c.inkSoft : "#fff"} numberOfLines={1} adjustsFontSizeToFit>
-              {full ? t("cd_waitlist") : t("a_enroll")}
+              {full ? t("cd_waitlist") : t("cd_request")}
             </Txt>
           </Tap>
         </View>
@@ -265,10 +265,10 @@ export default function CourseDetail() {
           </Animated.View>
         ) : null}
 
-        {/* Payment */}
+        {/* Program options (informational: duration and fee) */}
         {plans.length ? (
           <Animated.View entering={enter(3)} style={{ gap: 12, marginTop: 10 }}>
-            <Txt v="h2">{t("cd_pay")}</Txt>
+            <Txt v="h2">{t("cd_programs")}</Txt>
             {plans.map((p) => {
               const on = p.id === plan?.id;
               return (
