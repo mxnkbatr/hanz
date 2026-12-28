@@ -11,8 +11,8 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 /** ₮ per programme and plan; keep in step with src/data/content.ts → hskFees. */
 const PRICES: Record<string, Record<string, number>> = {
-  intensive: { m1: 1_800_000, m6: 4_800_000 },
-  kids: { m9: 4_800_000 },
+  intensive: { m1: 2_200_000, m6: 5_200_000 },
+  kids: { m9: 5_200_000 },
 };
 
 /** Fallback if the products row is missing (matches content.ts shopProductsMeta). */
