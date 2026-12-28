@@ -78,20 +78,18 @@ export const teachersMeta: readonly TeacherMeta[] = [
     photo: "/images/teachers/tselmeg.webp",
   },
   {
-    id: "michidmaa",
-    nameKey: "teacher_michidmaa",
-    roleKey: "teacher_role_trainee",
-    levelKey: "teacher_lvl_beg_mid",
-    hsk: [1, 2, 3],
-    photo: "/images/teachers/michidmaa.webp",
-  },
-  {
     id: "tsetsenbileg",
     nameKey: "teacher_tsetsenbileg",
     roleKey: "teacher_role_trainee",
     levelKey: "teacher_lvl_beg",
     hsk: [1, 2],
     photo: "/images/teachers/tsetsenbileg.webp",
+  },
+  {
+    id: "manager",
+    nameKey: "teacher_manager",
+    roleKey: "teacher_role_manager_acad",
+    photo: "/images/teachers/manager.webp",
   },
   {
     id: "enkhzul",
@@ -114,7 +112,7 @@ export const teachersMeta: readonly TeacherMeta[] = [
 ];
 
 /** Fee per level and for the 6-month HSK1–5 class (page copy, "Үнэ / Төлбөр"). */
-export const hskFees = { month: 1_800_000, sixMonth: 4_800_000 } as const;
+export const hskFees = { month: 2_200_000, sixMonth: 5_200_000 } as const;
 
 export type HskStage = "beginner" | "intermediate" | "advanced";
 
